@@ -82,7 +82,7 @@ onMounted(() => {
     <div v-if="pages.error" role="alert" class="alert alert-error alert-soft mb-4">{{ pages.error }}</div>
 
     <p v-if="!pages.pages.length" class="card card-border bg-base-100 p-8 text-center text-base-content/70">{{ t('library.empty') }}</p>
-    <div v-else class="grid gap-3">
+    <div v-else class="grid grid-cols-1 gap-3">
       <div v-for="page in pages.pages" :key="page.id" class="card card-border flex-row items-center bg-base-100 transition hover:border-primary">
         <button aria-haspopup="dialog" class="card-body min-w-0 grow flex-row items-center gap-4 text-left" @click="open(page)">
           <div class="min-w-0 grow" :class="{ 'opacity-60': page.read }">

@@ -114,7 +114,7 @@ function open(post: Post) {
       <button class="btn btn-sm btn-ghost ml-auto" :disabled="!feeds.unread(feeds.filter)" @click="feeds.markAllRead()">{{ t('feed.markAllRead') }}</button>
     </div>
 
-    <div class="grid gap-3">
+    <div class="grid grid-cols-1 gap-3">
       <!-- An article opens in the reader; the icon beside it opens the site's own page instead. -->
       <div
         v-for="post in feeds.posts"
@@ -127,7 +127,7 @@ function open(post: Post) {
               {{ post.feed.title }} <span v-if="post.time">· {{ new Date(post.time).toLocaleDateString(settings.language) }}</span>
             </p>
             <h2 class="card-title my-1 break-words text-lg" :class="{ 'font-normal': post.article.read }">{{ post.article.title }}</h2>
-            <p class="line-clamp-2 text-sm text-base-content/70">{{ post.article.summary }}</p>
+            <p class="line-clamp-2 text-sm wrap-anywhere text-base-content/70">{{ post.article.summary }}</p>
           </div>
           <span class="text-2xl text-primary" aria-hidden="true">›</span>
         </button>
