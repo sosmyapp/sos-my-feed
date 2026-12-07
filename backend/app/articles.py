@@ -13,7 +13,8 @@ class State(NamedTuple):
     whether it shows a picture or video (whose text, but the caption, is not the article's),
     whether it is inside a link to another page, whether its text is a caption, how many
     figures it is inside, the elements named as standing around the article that it is inside
-    (by the order they were opened in), and whether it is inside a link to another part of the page."""
+    (by the order they were opened in), whether it is inside a link to another part of the page,
+    and which link it is inside (by the order they were opened in; 0 outside one)."""
     hidden: bool
     group: int
     media: bool = False
@@ -22,6 +23,7 @@ class State(NamedTuple):
     figures: int = 0
     around: tuple[int, ...] = ()
     jump: bool = False
+    link: int = 0
 
 
 # The pictures a page can show; anything else (a script, a page, an SVG) is not passed on.
@@ -62,6 +64,10 @@ AD_LABELS = {
     '광고', '반응형', '広告', '广告', '廣告', 'publicidad', 'anuncio', 'publicité', 'anzeige', 'werbung', 'pubblicità',
     'publicidade', 'anúncio', 'reklama', 'реклама', 'reklam', 'quảng cáo', 'โฆษณา', 'iklan', 'विज्ञापन', 'বিজ্ঞাপন',
 }
+# The links from which a line is a menu when most of its text is in them, as the line under a
+# headline of Hacker News is ("25 points by someone on Feb 22 | past | favorite | 16 comments");
+# text that names a few of its sources is not one.
+MENU_LINKS = 3
 # Words that say an element holds the article.
 HOLDS = {'article', 'body', 'column', 'content', 'main'}
 
@@ -203,6 +209,10 @@ class ArticleParser(HTMLParser):
         self.fragments = []
         # Whether all of the text being collected is in links to other parts of the page.
         self.jumps_only = True
+        # The links of the text being collected, and how much of it is in them.
+        self.links = set()
+        self.linked = 0
+        self.link_count = 0
 
     @property
     def hidden(self):
@@ -215,8 +225,11 @@ class ArticleParser(HTMLParser):
     def flush(self):
         line = ' '.join(''.join(self.fragments).split())
         skip = self.jumps_only and SKIP.match(line)
+        menu = len(self.links) >= MENU_LINKS and self.linked * 2 > len(line.replace(' ', ''))
         self.jumps_only = True
-        if line and line.lower() not in AD_LABELS and not skip:
+        self.links.clear()
+        self.linked = 0
+        if line and line.lower() not in AD_LABELS and not skip and not menu:
             self.groups[self.group].append({'kind': self.kind(), 'text': line, 'around': self.state.around})
         self.fragments.clear()
 
@@ -297,8 +310,9 @@ class ArticleParser(HTMLParser):
             self.state = self.state._replace(around=(*self.state.around, len(self.elements) - 1))
         if tag == 'a' and attrs.get('href'):
             # A picture in a link to a page is a writer's portrait or a promotion, not the article's.
+            self.link_count += 1
             self.state = self.state._replace(linked=not PICTURE_FILE.search(urlsplit(attrs['href']).path),
-                                             jump=attrs['href'].startswith('#'))
+                                             jump=attrs['href'].startswith('#'), link=self.link_count)
         if tag == 'figure':
             self.flush()
             self.figures.append({'media': None, 'caption': [], 'around': self.state.around})
@@ -353,6 +367,9 @@ class ArticleParser(HTMLParser):
             self.fragments.append(data)
             if data.strip() and not self.state.jump:
                 self.jumps_only = False
+            if data.strip() and self.state.link:
+                self.links.add(self.state.link)
+                self.linked += len(''.join(data.split()))
         else:
             return
         for element in self.state.around:
