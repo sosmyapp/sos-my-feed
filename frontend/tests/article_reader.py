@@ -95,6 +95,10 @@ def fixture_feed(url):
         for title, path in [('Long article', 'long'), ('Offline article', 'offline'), ('Pictures article', 'pictures'),
                             ('A long headline about the boats that left the old harbour at dawn today', 'illustrated')]
     ]
+    # A summary of the kind Hacker News gives: links, with no space in them to break a line at.
+    entries.append(dict(title='Linked article', url='https://example.org/linked', date='',
+                        summary='Article URL: https://github.com/someone/open-firmware-for-a-wireless-chip-of-a-router '
+                                'Comments URL: https://news.ycombinator.com/item?id=12345678 Points: 5'))
     return dict(title='Source', articles=entries)
 
 
@@ -303,6 +307,21 @@ def check_headline_on_a_phone(page, url):
     # A picture as wide as a phone leaves room for text.
     assert dialog.get_by_role('img', name='A harbour').bounding_box()['height'] <= 412 * 0.75
     page.set_viewport_size(dict(width=990, height=750))
+
+
+def check_long_link_on_a_phone(browser, url):
+    """A summary with a long link in it stays as wide as a phone, and so does the article opened after it."""
+    page = browser.new_page(viewport=dict(width=360, height=800), device_scale_factor=3, is_mobile=True, has_touch=True)
+    page.goto(url)
+    opener = page.get_by_role('button', name='Source Linked article')
+    expect(opener).to_be_visible()
+    widths = page.evaluate('[document.documentElement.scrollWidth, innerWidth]')
+    assert widths == [360, 360], widths
+    page.get_by_role('button', name='Source Long article').click()
+    dialog = page.get_by_role('dialog')
+    expect(dialog.get_by_text('Paragraph 1.', exact=False)).to_be_visible()
+    assert dialog.locator('.view').bounding_box()['x'] + dialog.locator('.view').bounding_box()['width'] <= 360
+    page.close()
 
 
 def check_pages_line_up_on_a_phone(browser, url):
@@ -960,6 +979,7 @@ if __name__ == '__main__':
             check_reader(page, address)
             check_media(page, address)
             check_headline_on_a_phone(page, address)
+            check_long_link_on_a_phone(browser, address)
             check_pages_line_up_on_a_phone(browser, address)
             check_page_from_no_feed(page, address)
             check_named_feed(page, address)
