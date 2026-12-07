@@ -405,3 +405,34 @@ def test_a_credit_set_apart_keeps_to_the_punctuation_around_it():
         '</figure></article>'
     )
     assert parser.blocks()[1]["text"] == "The caddie. (Getty Images) Source: Inside Airbnb. 案情"
+
+
+def test_a_line_of_links_is_left_out_as_a_menu():
+    """A page of Hacker News sets its menu, the line under a headline, and the head of a comment
+    in no element that names them: each is a line of links with little between them."""
+    parser = ArticleParser()
+    parser.feed(
+        '<table><tr><td><span class="pagetop"><b><a href="news">Hacker News</a></b><a href="newest">new</a> | '
+        '<a href="front">past</a> | <a href="ask">ask</a> | <a href="submit">submit</a></span></td></tr>'
+        '<tr><td><span class="titleline"><a href="item?id=1">Ask HN: A question</a></span></td></tr>'
+        '<tr><td class="subtext">25 points by <a href="user?id=a">someone</a> <a href="item?id=1">on Feb 22, 2008</a>'
+        ' | <a href="past">past</a> | <a href="fave">favorite</a> | <a href="item?id=1">16&nbsp;comments</a></td></tr>'
+        '<tr><td><div class="toptext">The question is asked here.<p>And it goes on.</div></td></tr></table>'
+        '<span class="yclinks"><a href="guidelines">Guidelines</a> | <a href="faq">FAQ</a> | <a href="api">API</a></span>'
+    )
+
+    assert [block['text'] for block in parser.blocks()] == ['The question is asked here.', 'And it goes on.']
+
+
+def test_text_with_links_in_it_is_still_read():
+    parser = ArticleParser()
+    parser.feed(
+        '<article><p>See <a href="/a">the first</a>, <a href="/b">the second</a>, and <a href="/c">the third</a> '
+        'of the reports that the committee wrote about the harbour last year.</p>'
+        '<p><a href="https://example.org/a-long-address">https://example.org/a-long-address</a></p></article>'
+    )
+
+    assert [block['text'] for block in parser.blocks()] == [
+        'See the first, the second, and the third of the reports that the committee wrote about the harbour last year.',
+        'https://example.org/a-long-address',
+    ]
