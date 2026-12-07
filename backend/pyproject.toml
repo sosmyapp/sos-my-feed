@@ -1,6 +1,6 @@
 [project]
 name = "sos-my-feed-backend"
-version = "0.12.2"
+version = "0.12.3"
 license = "MIT"
 # Raise the upper bound only once every locked package has wheels for the new Python.
 # The Python actually used is pinned in .python-version.
