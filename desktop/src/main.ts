@@ -165,13 +165,26 @@ async function ask(message: string, detail: string, buttons: string[]): Promise<
   return response
 }
 
+/** The newer release, or null when there is none. Throws when GitHub cannot be asked. */
+async function lookForUpdate(): Promise<Update | null> {
+  const release = await fetchLatestRelease(fetch, `SOS-My-Feed/${app.getVersion()}`)
+  return findUpdate(release, app.getVersion(), process.arch)
+}
+
+/** Why this copy cannot install `update` by itself, or null when it can. */
+function installBlocker(update: Update): string | null {
+  // Only the macOS app replaces itself, so elsewhere the reason is given whatever the release holds.
+  return update.archive || process.platform !== 'darwin'
+    ? replaceBlocker({ packaged: app.isPackaged, platform: process.platform, bundle: bundlePath(app.getPath('exe')), writable })
+    : 'This release cannot be installed from inside the app.'
+}
+
 /** Look for a newer release. `manual` is true when the user asked, so every outcome is reported. */
 async function checkForUpdates(manual: boolean) {
   if (updating) return
   let update: Update | null
   try {
-    const release = await fetchLatestRelease(fetch, `SOS-My-Feed/${app.getVersion()}`)
-    update = findUpdate(release, app.getVersion(), process.arch)
+    update = await lookForUpdate()
   } catch (e) {
     // Offline or rate-limited: say so only when the user asked.
     if (manual) await ask('Could not check for updates', (e as Error).message, ['OK'])
@@ -183,11 +196,7 @@ async function checkForUpdates(manual: boolean) {
   }
 
   const bundle = bundlePath(app.getPath('exe'))
-  // Only the macOS app replaces itself, so elsewhere the reason is given whatever the release holds.
-  const blocker =
-    update.archive || process.platform !== 'darwin'
-      ? replaceBlocker({ packaged: app.isPackaged, platform: process.platform, bundle, writable })
-      : 'This release cannot be installed from inside the app.'
+  const blocker = installBlocker(update)
   const title = `SOS My Feed ${update.version} is available`
   const have = `You have ${app.getVersion()}.`
   if (blocker || !update.archive || !bundle) {
