@@ -8,10 +8,18 @@ interface Offer {
   notes: string
 }
 
+declare global {
+  interface Window {
+    /** The desktop app's updater, from desktop/src/preload.ts: it says what it finds itself. */
+    sosUpdates?: { check(): void }
+  }
+}
+
 // Bumped for every download, so that one put off no longer says how it ended.
 let download = 0
 
-/** A newer version of the Android app, which the app downloads and Android installs. */
+/** The app's version, and a newer one: the Android app's is downloaded by the app and installed
+ * by Android; the desktop app offers its own. */
 export const useUpdateStore = defineStore('update', {
   state: () => ({
     status: 'idle' as 'idle' | 'checking' | 'latest' | 'uncheckable' | 'offered' | 'downloading' | 'installing' | 'failed',
@@ -23,7 +31,9 @@ export const useUpdateStore = defineStore('update', {
     progress: 0,
   }),
   actions: {
-    async check() {
+    /** Looks for a newer version; `asked` when the reader asked, rather than as the app opens. */
+    async check({ asked = false } = {}) {
+      if (window.sosUpdates) return void (asked && window.sosUpdates.check())
       if (!isNative() || this.status === 'checking' || this.status === 'downloading') return
       this.status = 'checking'
       try {

@@ -104,3 +104,19 @@ describe('an update', () => {
     expect(store.status).toBe('offered')
   })
 })
+
+describe('in the desktop app, an update', () => {
+  it('is looked for by the app when the reader asks', async () => {
+    const check = vi.fn()
+    vi.stubGlobal('window', { sosUpdates: { check } })
+    await useUpdateStore().check({ asked: true })
+    expect(check).toHaveBeenCalledOnce()
+  })
+
+  it('is not looked for by the pages when they open, as the app looks for one itself', async () => {
+    const check = vi.fn()
+    vi.stubGlobal('window', { sosUpdates: { check } })
+    await useUpdateStore().check()
+    expect(check).not.toHaveBeenCalled()
+  })
+})

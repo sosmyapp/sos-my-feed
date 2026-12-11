@@ -41,6 +41,7 @@ const browser = inAppBrowser()
 
 // The Android app does not follow a link to a download.
 const native = isNative()
+const desktop = !!window.sosUpdates
 
 async function exportOpml() {
   const answer = await fetch('/api/opml')
@@ -206,9 +207,9 @@ watch(
     <section class="card card-border mb-4 bg-base-100" aria-labelledby="update">
       <div class="card-body gap-4">
         <h2 id="update" class="card-title">{{ t('update.current', { version: update.current }) }}</h2>
-        <!-- Only the Android app updates itself from its pages. -->
-        <div v-if="native" class="flex flex-wrap items-center gap-2">
-          <button class="btn" :disabled="update.status === 'checking' || update.status === 'downloading'" @click="update.check()">{{ t('update.check') }}</button>
+        <!-- The Android app updates itself from its pages; the desktop app says what it finds itself. -->
+        <div v-if="native || desktop" class="flex flex-wrap items-center gap-2">
+          <button class="btn" :disabled="update.status === 'checking' || update.status === 'downloading'" @click="update.check({ asked: true })">{{ t('update.check') }}</button>
           <p role="status" class="text-sm">
             {{ update.status === 'latest' ? t('update.latest') : update.status === 'uncheckable' ? t('update.uncheckable') : '' }}
           </p>

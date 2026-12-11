@@ -1,5 +1,5 @@
 // Gives the app's pages the browser inside the app (`window.sosBrowser`, as frontend/src/browser.ts
-// expects it). The main process answers only the app's own pages, never a page of the browser,
+// expects it) and the app's updater (`window.sosUpdates`, as frontend/src/stores/update.ts expects it). The main process answers only the app's own pages, never a page of the browser,
 // which gets no preload at all.
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 
@@ -14,4 +14,9 @@ contextBridge.exposeInMainWorld('sosBrowser', {
     ipcRenderer.send('browser:tell')
     return () => void ipcRenderer.removeListener('browser:state', hear)
   },
+})
+
+contextBridge.exposeInMainWorld('sosUpdates', {
+  // The app says what it finds in its own dialogs, as when it is asked from its menu.
+  check: () => ipcRenderer.send('update:check'),
 })
