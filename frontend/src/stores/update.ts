@@ -15,7 +15,7 @@ let download = 0
 export const useUpdateStore = defineStore('update', {
   state: () => ({
     status: 'idle' as 'idle' | 'checking' | 'latest' | 'uncheckable' | 'offered' | 'downloading' | 'installing' | 'failed',
-    current: '',
+    current: __APP_VERSION__,
     offer: null as Offer | null,
     /** Whether the offer is to be shown; not once it was put off. */
     shown: false,
@@ -29,7 +29,7 @@ export const useUpdateStore = defineStore('update', {
       try {
         const answer = await updateStep('check')
         const found = (await answer.json()) as Partial<Offer>
-        this.current = found.current ?? ''
+        this.current = found.current ?? this.current
         if (!answer.ok) throw new Error(`HTTP ${answer.status}`)
         this.offer = found.version ? (found as Offer) : null
         this.shown = !!this.offer

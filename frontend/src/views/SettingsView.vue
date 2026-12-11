@@ -203,11 +203,11 @@ watch(
       </div>
     </section>
 
-    <!-- Only the Android app updates itself from its pages. -->
-    <section v-if="native" class="card card-border mb-4 bg-base-100" aria-labelledby="update">
+    <section class="card card-border mb-4 bg-base-100" aria-labelledby="update">
       <div class="card-body gap-4">
         <h2 id="update" class="card-title">{{ t('update.current', { version: update.current }) }}</h2>
-        <div class="flex flex-wrap items-center gap-2">
+        <!-- Only the Android app updates itself from its pages. -->
+        <div v-if="native" class="flex flex-wrap items-center gap-2">
           <button class="btn" :disabled="update.status === 'checking' || update.status === 'downloading'" @click="update.check()">{{ t('update.check') }}</button>
           <p role="status" class="text-sm">
             {{ update.status === 'latest' ? t('update.latest') : update.status === 'uncheckable' ? t('update.uncheckable') : '' }}

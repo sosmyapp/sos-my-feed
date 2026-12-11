@@ -1,5 +1,6 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { version } from '../../package.json'
 import { useUpdateStore } from './update'
 
 const OFFER = { current: '0.8.1', version: '0.9.0', notes: 'https://github.com/sosmyapp/sos-my-feed/releases/tag/v0.9.0' }
@@ -26,6 +27,13 @@ function androidApp(answers: Partial<Record<string, { status: number; body?: obj
 
 beforeEach(() => setActivePinia(createPinia()))
 afterEach(() => vi.unstubAllGlobals())
+
+describe('the current version', () => {
+  it('is known before an update is looked for, wherever the pages are shown', () => {
+    vi.stubGlobal('window', {})
+    expect(useUpdateStore().current).toBe(version)
+  })
+})
 
 describe('an update', () => {
   it('is offered when the app finds a newer version', async () => {
