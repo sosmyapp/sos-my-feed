@@ -312,6 +312,13 @@ function steerBrowser() {
   })
 }
 
+/** Has the Settings of the app's pages look for updates, as the menu does. */
+function hearUpdateChecks() {
+  ipcMain.on('update:check', (event) => {
+    if (fromPages(event)) void checkForUpdates(true)
+  })
+}
+
 function setMenu() {
   const checkForUpdate = { label: 'Check for Updates…', click: () => void checkForUpdates(true) }
   if (process.platform !== 'darwin') {
@@ -377,6 +384,7 @@ async function main() {
   })
 
   steerBrowser()
+  hearUpdateChecks()
   window = new BrowserWindow({
     width: 990,
     height: 750,
