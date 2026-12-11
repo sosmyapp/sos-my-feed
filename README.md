@@ -80,7 +80,8 @@ place, so to uninstall completely, move the app to the Trash and then delete tha
 ### Updates
 The installed app asks GitHub for the latest release when it starts. When there is a newer one,
 it offers to update: one click downloads it, replaces the app, and opens it again, with your
-subscriptions and settings kept. You can also choose **SOS My Feed → Check for Updates…**.
+subscriptions and settings kept. You can also choose **SOS My Feed → Check for Updates…**, or
+**Check for updates** in Settings, which also shows the version you have.
 
 - The download is checked against the SHA-256 that GitHub reports for the release file, and only
   files from this repository's releases are accepted. The app is not signed by Apple, so that
@@ -93,6 +94,8 @@ subscriptions and settings kept. You can also choose **SOS My Feed → Check for
   opens Android's own screen to install it, which also refuses a file signed with another key. The
   first time, Android asks you to allow SOS My Feed to install apps. **Check for updates** is under
   Settings. Versions up to 0.8.1 do not do this: install a newer `.apk` over them once.
+- Run from source in a browser, **Check for updates** in Settings says whether there is a newer
+  release, with a link to it; update the checkout with git.
 
 Versions up to 0.2.0 were a different app (a small window around a local server, with the
 subscriptions kept by the browser). They do not update themselves and their subscriptions are

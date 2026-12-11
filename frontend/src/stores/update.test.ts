@@ -120,3 +120,64 @@ describe('in the desktop app, an update', () => {
     expect(check).not.toHaveBeenCalled()
   })
 })
+
+describe('in a browser, an update', () => {
+  const release = (tag: string, more: object = {}) => ({
+    tag_name: tag,
+    draft: false,
+    prerelease: false,
+    html_url: `https://github.com/sosmyapp/sos-my-feed/releases/tag/${tag}`,
+    ...more,
+  })
+  function github(status: number, body: object) {
+    const fetch = vi.fn(async () => new Response(JSON.stringify(body), { status }))
+    vi.stubGlobal('window', {})
+    vi.stubGlobal('fetch', fetch)
+    return fetch
+  }
+
+  it('is found in the latest release of the project, and named without a dialog', async () => {
+    const fetch = github(200, release('v99.0.0'))
+    const store = useUpdateStore()
+    await store.check({ asked: true })
+    expect(fetch).toHaveBeenCalledWith('https://api.github.com/repos/sosmyapp/sos-my-feed/releases/latest', expect.anything())
+    expect(store.offer).toEqual({ current: version, version: '99.0.0', notes: 'https://github.com/sosmyapp/sos-my-feed/releases/tag/v99.0.0' })
+    expect(store.status).toBe('offered')
+    expect(store.shown).toBe(false)
+  })
+
+  it('is none when the latest release is this version', async () => {
+    github(200, release(`v${version}`))
+    const store = useUpdateStore()
+    await store.check({ asked: true })
+    expect(store.offer).toBeNull()
+    expect(store.status).toBe('latest')
+  })
+
+  it('is none when the latest release is a draft or a prerelease', async () => {
+    github(200, release('v99.0.0', { prerelease: true }))
+    const store = useUpdateStore()
+    await store.check({ asked: true })
+    expect(store.offer).toBeNull()
+  })
+
+  it('links to the releases of the project, whatever page the reply names', async () => {
+    github(200, release('v99.0.0', { html_url: 'https://example.com/' }))
+    const store = useUpdateStore()
+    await store.check({ asked: true })
+    expect(store.offer?.notes).toBe('https://github.com/sosmyapp/sos-my-feed/releases/latest')
+  })
+
+  it('that cannot be looked for is said so', async () => {
+    github(403, { message: 'rate limited' })
+    const store = useUpdateStore()
+    await store.check({ asked: true })
+    expect(store.status).toBe('uncheckable')
+  })
+
+  it('is not looked for when the pages open', async () => {
+    const fetch = github(200, release('v99.0.0'))
+    await useUpdateStore().check()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+})
