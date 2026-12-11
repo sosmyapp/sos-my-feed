@@ -892,14 +892,23 @@ def check_update(browser, url):
     page.evaluate('sosBack()')
     expect(offer).to_have_count(0)
 
-    # Put off, it is found again in Settings, and a download can be stopped.
+    # Put off, it is found again in Settings, which says so in its card rather than in the dialog,
+    # and a download can be stopped.
     page.get_by_role('button', name='Menu', exact=True).click()
     page.get_by_role('link', name='Settings').click()
-    expect(page.get_by_role('heading', name='Version 0.8.1')).to_be_visible()
-    page.get_by_role('button', name='Check for updates').click()
-    offer.get_by_role('button', name='Download and install').click()
-    offer.get_by_role('button', name='Cancel').click()
+    card = page.locator('section[aria-labelledby=update]')
+    expect(card.get_by_role('heading', name='Version')).to_be_visible()
+    expect(card).to_contain_text('You have version 0.8.1.')
+    card.get_by_role('button', name='Check for updates').click()
+    found = card.get_by_role('status').filter(has_text='Version 9.0.0 is available.')
+    expect(found).to_be_visible()
     expect(offer).to_have_count(0)
+    found.get_by_role('button', name='Download and install').click()
+    page.evaluate('sosProgress(42)')
+    expect(card.get_by_role('progressbar')).to_have_attribute('value', '42')
+    found.get_by_role('button', name='Cancel').click()
+    expect(card.get_by_role('progressbar')).to_have_count(0)
+    expect(found.get_by_role('button', name='Download and install')).to_be_visible()
     assert page.evaluate('updateSteps') == ['check', 'install', 'check', 'install', 'cancel']
 
     # Found while an article is read, it waits until the article is closed.
