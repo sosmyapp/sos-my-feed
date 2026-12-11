@@ -42,6 +42,7 @@ the series behave alike.
   an update asked for in Settings does not open the dialog) and `npm run build`.
 - `desktop`: `npm test` and `npx tsc --noEmit`.
 - `backend`: `uv run pytest`.
+- `frontend/tests/article_reader.py` in Chrome: on the Android app, Settings offers the update found in its card (not the dialog), shows the download's progress, and **Cancel** stops it.
 - The built page served by the backend, opened in Chrome with GitHub's reply stubbed: the card
   shows "Version 99.0.0 is available." with **Download**, "You have the latest version.", and
   "Could not check for updates: HTTP 403".
