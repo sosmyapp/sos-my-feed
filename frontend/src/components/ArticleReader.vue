@@ -29,8 +29,9 @@ const props = defineProps<{
   /** How far the text was read before, from 0 to 1, to open it there; it opens at its start without. */
   startAt?: number
 }>()
+// `close` says whether the reader closed to show the article's page in the browser inside the app;
 // `progress` says how far the text is read, from 0 to 1, each time a page is turned.
-const emit = defineEmits<{ close: []; progress: [through: number] }>()
+const emit = defineEmits<{ close: [toPage: boolean]; progress: [through: number] }>()
 
 const settings = useSettingsStore()
 const words = useWordsStore()
@@ -260,8 +261,11 @@ async function toggleKept() {
 
 // The article's page opened in the browser inside the app is seen once the reader is closed; it
 // may be the page the reader was opened from, which the browser shows already.
+let toPage = false
 function leave() {
-  if (inAppBrowser() && settings.linksInside) dialog.value?.close()
+  if (!inAppBrowser() || !settings.linksInside) return
+  toPage = true
+  dialog.value?.close()
 }
 
 function download() {
@@ -349,7 +353,7 @@ onUnmounted(() => {
     }"
     @keydown="keydown"
     @cancel="cancel"
-    @close="emit('close')"
+    @close="emit('close', toPage)"
     @pointerdown="pointerdown"
     @pointerup="pointerup"
     @pointercancel="pointercancel"

@@ -582,6 +582,20 @@ def check_links_inside(browser, url):
     page.wait_for_url(re.compile(r'/browse\?url='))
     expect(dialog).to_have_count(0)
 
+    # Read there in the reader again: its own link to the page shows the browser, and closing it
+    # goes back to the feed the browser was opened from.
+    page.evaluate("browsed('https://example.org/long', 'Long article')")
+    page.get_by_role('button', name='Read').click()
+    show_menu(page, dialog)
+    dialog.get_by_role('link', name='Open the original page').click()
+    expect(dialog).to_have_count(0)
+    assert re.search(r'/browse\?', page.url), page.url
+    page.get_by_role('button', name='Read').click()
+    show_menu(page, dialog)
+    dialog.get_by_role('button', name='Close reader').click()
+    page.wait_for_url(url)
+    expect(page.get_by_role('button', name='Source Long article')).to_be_visible()
+
     choice = page.get_by_role('checkbox', name='Open original pages inside the app')
     page.goto(url + 'settings')
     expect(choice).to_be_checked()
