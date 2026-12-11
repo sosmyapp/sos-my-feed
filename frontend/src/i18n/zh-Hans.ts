@@ -249,10 +249,16 @@ const zhHans: Record<MessageKey, string> = {
   'update.downloading': "正在下载…",
   'update.installing': "请在 Android 显示的界面上确认安装。如有询问，请允许 SOS My Feed 安装应用。",
   'update.failed': "更新失败。请检查网络连接后重试。",
-  'update.current': "版本 {version}",
-  'update.check': "检查更新",
-  'update.latest': "已是最新版本。",
-  'update.uncheckable': "无法检查更新。",
+  'settings.version': '版本',
+  'settings.currentVersion': '当前版本为 {version}。',
+  'settings.checkUpdates': '检查更新',
+  'settings.checking': '正在检查…',
+  'settings.upToDate': '已是最新版本。',
+  'settings.newVersion': '版本 {version} 已发布。',
+  'settings.download': '下载',
+  'settings.updateAndRestart': '更新并重新启动',
+  'settings.installing': '正在下载更新…',
+  'settings.checkFailed': '无法检查更新：{error}',
 }
 
 export default zhHans

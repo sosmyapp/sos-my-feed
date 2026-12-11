@@ -6,12 +6,20 @@ interface Offer {
   version: string
   /** The release's page, which says what changed. */
   notes: string
+  /** Whether the app installs it itself; in a browser it is downloaded from the release's page,
+   * and the desktop app opens that page itself. */
+  installable: boolean
 }
 
 declare global {
   interface Window {
-    /** The desktop app's updater, from desktop/src/preload.ts: it says what it finds itself. */
-    sosUpdates?: { check(): void }
+    /** The desktop app's updater, from desktop/src/preload.ts. */
+    sosUpdates?: {
+      /** The newer version the app finds; rejects when GitHub cannot be asked. */
+      check(): Promise<{ version: string; installable: boolean } | null>
+      /** Installs it and restarts when the app can, else opens its download page. */
+      install(): Promise<void>
+    }
   }
 }
 
@@ -40,7 +48,7 @@ function newerRelease(reply: unknown, current: string): Offer | null {
   if (!release.tag_name.startsWith('v') || !isNewer(version, current)) return null
   const page = release.html_url
   const notes = typeof page === 'string' && page.startsWith(RELEASES) ? page : `${RELEASES}latest`
-  return { current, version, notes }
+  return { current, version, notes, installable: false }
 }
 
 // Bumped for every download, so that one put off no longer says how it ended.
@@ -57,11 +65,14 @@ export const useUpdateStore = defineStore('update', {
     shown: false,
     /** How much is downloaded, in percent. */
     progress: 0,
+    /** Why an update could not be looked for. */
+    error: '',
   }),
   actions: {
     /** Looks for a newer version; `asked` when the reader asked, rather than as the app opens. */
     async check({ asked = false } = {}) {
-      if (window.sosUpdates) return void (asked && window.sosUpdates.check())
+      this.error = ''
+      if (window.sosUpdates) return asked ? this.checkDesktop() : undefined
       if (!isNative()) return asked ? this.checkGitHub() : undefined
       if (this.status === 'checking' || this.status === 'downloading') return
       this.status = 'checking'
@@ -70,11 +81,24 @@ export const useUpdateStore = defineStore('update', {
         const found = (await answer.json()) as Partial<Offer>
         this.current = found.current ?? this.current
         if (!answer.ok) throw new Error(`HTTP ${answer.status}`)
-        this.offer = found.version ? (found as Offer) : null
-        this.shown = !!this.offer
+        this.offer = found.version ? ({ ...found, installable: true } as Offer) : null
+        // Asked for in Settings, it is offered there.
+        this.shown = !!this.offer && !asked
         this.status = this.offer ? 'offered' : 'latest'
-      } catch {
-        this.status = 'uncheckable'
+      } catch (e) {
+        this.fail(e)
+      }
+    },
+    /** In the desktop app, which looks for one itself when it opens. */
+    async checkDesktop() {
+      if (this.status === 'checking' || this.status === 'downloading') return
+      this.status = 'checking'
+      try {
+        const found = await window.sosUpdates!.check()
+        this.offer = found && { current: this.current, version: found.version, notes: '', installable: found.installable }
+        this.status = this.offer ? 'offered' : 'latest'
+      } catch (e) {
+        this.fail(e)
       }
     },
     /** In a browser, where the app is run from its source: says whether there is a newer
@@ -87,15 +111,24 @@ export const useUpdateStore = defineStore('update', {
         if (!answer.ok) throw new Error(`HTTP ${answer.status}`)
         this.offer = newerRelease(await answer.json(), this.current)
         this.status = this.offer ? 'offered' : 'latest'
-      } catch {
-        this.status = 'uncheckable'
+      } catch (e) {
+        this.fail(e)
       }
+    },
+    fail(error: unknown) {
+      this.error = error instanceof Error ? error.message : String(error)
+      this.status = 'uncheckable'
     },
     async install() {
       if (this.status === 'downloading') return
       const mine = ++download
       this.status = 'downloading'
       this.progress = 0
+      if (window.sosUpdates) {
+        // The window's title says how far it is, and the app says itself when it fails.
+        await window.sosUpdates.install().catch(() => {})
+        return void (this.status = 'offered')
+      }
       // Called by the Android app while it downloads.
       window.sosProgress = (percent) => (this.progress = percent)
       const answer = await updateStep('install')

@@ -249,10 +249,16 @@ const hi: Record<MessageKey, string> = {
   'update.downloading': "डाउनलोड हो रहा है…",
   'update.installing': "Android की स्क्रीन पर इंस्टॉल की पुष्टि करें। पूछे जाने पर SOS My Feed को ऐप इंस्टॉल करने की अनुमति दें।",
   'update.failed': "अपडेट नहीं हो सका। कनेक्शन जाँचकर फिर कोशिश करें।",
-  'update.current': "संस्करण {version}",
-  'update.check': "अपडेट जाँचें",
-  'update.latest': "यह नवीनतम संस्करण है।",
-  'update.uncheckable': "अपडेट की जाँच नहीं हो सकी।",
+  'settings.version': 'वर्ज़न',
+  'settings.currentVersion': 'आपका वर्ज़न {version} है।',
+  'settings.checkUpdates': 'अपडेट देखें',
+  'settings.checking': 'जाँच हो रही है…',
+  'settings.upToDate': 'आपके पास सबसे नया वर्ज़न है।',
+  'settings.newVersion': 'वर्ज़न {version} उपलब्ध है।',
+  'settings.download': 'डाउनलोड करें',
+  'settings.updateAndRestart': 'अपडेट करें और फिर से शुरू करें',
+  'settings.installing': 'अपडेट डाउनलोड हो रहा है…',
+  'settings.checkFailed': 'अपडेट नहीं देखे जा सके: {error}',
 }
 
 export default hi

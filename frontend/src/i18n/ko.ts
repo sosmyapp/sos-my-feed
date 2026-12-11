@@ -248,10 +248,16 @@ const ko: Record<MessageKey, string> = {
   'update.downloading': "내려받는 중…",
   'update.installing': "Android가 보여 주는 화면에서 설치를 확인해 주세요. 묻는 창이 나오면 SOS My Feed의 앱 설치를 허용해 주세요.",
   'update.failed': "업데이트하지 못했습니다. 연결을 확인하고 다시 시도해 주세요.",
-  'update.current': "버전 {version}",
-  'update.check': "업데이트 확인",
-  'update.latest': "최신 버전입니다.",
-  'update.uncheckable': "업데이트를 확인하지 못했습니다.",
+  'settings.version': '버전',
+  'settings.currentVersion': '현재 버전은 {version}입니다.',
+  'settings.checkUpdates': '업데이트 확인',
+  'settings.checking': '확인하는 중…',
+  'settings.upToDate': '최신 버전입니다.',
+  'settings.newVersion': '{version} 버전이 나왔습니다.',
+  'settings.download': '내려받기',
+  'settings.updateAndRestart': '업데이트하고 다시 시작',
+  'settings.installing': '업데이트를 내려받는 중…',
+  'settings.checkFailed': '업데이트를 확인하지 못했습니다: {error}',
 }
 
 export default ko

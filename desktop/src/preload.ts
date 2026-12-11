@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('sosBrowser', {
 })
 
 contextBridge.exposeInMainWorld('sosUpdates', {
-  // The app says what it finds in its own dialogs, as when it is asked from its menu.
-  check: () => ipcRenderer.send('update:check'),
+  // The page says what the app finds in the reader's language, then asks it to install it.
+  check: (): Promise<{ version: string; installable: boolean } | null> => ipcRenderer.invoke('check-for-updates'),
+  install: (): Promise<void> => ipcRenderer.invoke('install-update'),
 })

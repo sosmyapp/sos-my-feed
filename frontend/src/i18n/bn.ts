@@ -249,10 +249,16 @@ const bn: Record<MessageKey, string> = {
   'update.downloading': "ডাউনলোড হচ্ছে…",
   'update.installing': "Android-এর দেখানো পর্দায় ইনস্টল নিশ্চিত করুন। জিজ্ঞাসা করলে SOS My Feed-কে অ্যাপ ইনস্টলের অনুমতি দিন।",
   'update.failed': "আপডেট করা যায়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
-  'update.current': "সংস্করণ {version}",
-  'update.check': "আপডেট খুঁজুন",
-  'update.latest': "এটিই সর্বশেষ সংস্করণ।",
-  'update.uncheckable': "আপডেট খোঁজা যায়নি।",
+  'settings.version': 'ভার্সন',
+  'settings.currentVersion': 'আপনার ভার্সন {version}।',
+  'settings.checkUpdates': 'আপডেট দেখুন',
+  'settings.checking': 'দেখা হচ্ছে…',
+  'settings.upToDate': 'আপনার কাছে সর্বশেষ ভার্সন আছে।',
+  'settings.newVersion': 'ভার্সন {version} এসেছে।',
+  'settings.download': 'ডাউনলোড করুন',
+  'settings.updateAndRestart': 'আপডেট করে আবার চালু করুন',
+  'settings.installing': 'আপডেট ডাউনলোড হচ্ছে…',
+  'settings.checkFailed': 'আপডেট দেখা যায়নি: {error}',
 }
 
 export default bn

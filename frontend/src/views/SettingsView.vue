@@ -41,6 +41,8 @@ const browser = inAppBrowser()
 
 // The Android app does not follow a link to a download.
 const native = isNative()
+// The desktop app installs an update, or opens its download page, itself.
+const desktop = !!window.sosUpdates
 
 async function exportOpml() {
   const answer = await fetch('/api/opml')
@@ -204,19 +206,38 @@ watch(
     </section>
 
     <section class="card card-border mb-4 bg-base-100" aria-labelledby="update">
+      <!-- As in sos-my-language: what is found is said here, not in a dialog. The Android app also
+           offers an update it finds as it opens, in UpdateDialog. -->
       <div class="card-body gap-4">
-        <h2 id="update" class="card-title">{{ t('update.current', { version: update.current }) }}</h2>
-        <!-- The Android app offers an update in a dialog, the desktop app in its own; in a browser it is installed by hand. -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button class="btn" :disabled="update.status === 'checking' || update.status === 'downloading'" @click="update.check({ asked: true })">{{ t('update.check') }}</button>
-          <p role="status" class="text-sm">
-            <template v-if="update.status === 'offered' && update.offer">
-              {{ t('update.title', { version: update.offer.version }) }}
-              <a class="link" :href="update.offer.notes" target="_blank" rel="noreferrer">{{ t('update.notes') }}</a>
-            </template>
-            <template v-else>{{ update.status === 'latest' ? t('update.latest') : update.status === 'uncheckable' ? t('update.uncheckable') : '' }}</template>
-          </p>
+        <div>
+          <h2 id="update" class="card-title">{{ t('settings.version') }}</h2>
+          <p class="text-sm text-base-content/70">{{ t('settings.currentVersion', { version: update.current }) }}</p>
         </div>
+        <button class="btn self-start" :disabled="update.status === 'checking' || update.status === 'downloading'" @click="update.check({ asked: true })">
+          {{ update.status === 'checking' ? t('settings.checking') : t('settings.checkUpdates') }}
+        </button>
+        <div v-if="update.offer && update.status !== 'checking'" role="status" class="alert alert-info alert-soft flex-wrap">
+          <span class="grow">{{ t('settings.newVersion', { version: update.offer.version }) }}</span>
+          <template v-if="desktop">
+            <button class="btn btn-info btn-sm" :disabled="update.status === 'downloading'" @click="update.install()">
+              {{ update.status === 'downloading' ? t('settings.installing') : update.offer.installable ? t('settings.updateAndRestart') : t('settings.download') }}
+            </button>
+          </template>
+          <template v-else-if="native">
+            <button v-if="update.status === 'downloading'" class="btn btn-sm" @click="update.later()">{{ t('settings.cancel') }}</button>
+            <button v-else class="btn btn-info btn-sm" @click="update.install()">{{ t('update.install') }}</button>
+          </template>
+          <a v-else class="btn btn-info btn-sm" :href="update.offer.notes" target="_blank" rel="noreferrer">{{ t('settings.download') }}</a>
+        </div>
+        <div v-else-if="update.status === 'latest'" role="status" class="alert alert-success alert-soft">{{ t('settings.upToDate') }}</div>
+        <div v-if="update.status === 'uncheckable'" role="alert" class="alert alert-error alert-soft">{{ t('settings.checkFailed', { error: update.error }) }}</div>
+        <!-- The Android app downloads the update itself, then Android installs it. -->
+        <div v-if="native && update.status === 'downloading'">
+          <p class="text-sm">{{ t('update.downloading') }} {{ update.progress }}%</p>
+          <progress class="progress progress-primary w-full" :value="update.progress" max="100" :aria-label="t('update.downloading')"></progress>
+        </div>
+        <div v-if="update.status === 'installing'" role="status" class="alert alert-info alert-soft">{{ t('update.installing') }}</div>
+        <div v-if="update.status === 'failed'" role="alert" class="alert alert-error alert-soft">{{ t('update.failed') }}</div>
       </div>
     </section>
 

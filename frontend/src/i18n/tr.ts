@@ -249,10 +249,16 @@ const tr: Record<MessageKey, string> = {
   'update.downloading': "İndiriliyor…",
   'update.installing': "Android'in gösterdiği ekranda yüklemeyi onaylayın. Sorulursa SOS My Feed'in uygulama yüklemesine izin verin.",
   'update.failed': "Güncellenemedi. Bağlantınızı kontrol edip yeniden deneyin.",
-  'update.current': "Sürüm {version}",
-  'update.check': "Güncellemeleri denetle",
-  'update.latest': "Bu en son sürüm.",
-  'update.uncheckable': "Güncellemeler denetlenemedi.",
+  'settings.version': 'Sürüm',
+  'settings.currentVersion': 'Kullandığın sürüm: {version}.',
+  'settings.checkUpdates': 'Güncellemeleri denetle',
+  'settings.checking': 'Denetleniyor…',
+  'settings.upToDate': 'En son sürümü kullanıyorsun.',
+  'settings.newVersion': '{version} sürümü çıktı.',
+  'settings.download': 'İndir',
+  'settings.updateAndRestart': 'Güncelle ve yeniden başlat',
+  'settings.installing': 'Güncelleme indiriliyor…',
+  'settings.checkFailed': 'Güncellemeler denetlenemedi: {error}',
 }
 
 export default tr

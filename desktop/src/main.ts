@@ -1,6 +1,6 @@
 // Desktop shell: starts the FastAPI backend, which also serves the built frontend, and shows
 // it in a window. The backend is stopped when the app quits.
-import { app, BrowserWindow, dialog, type IpcMainEvent, ipcMain, Menu, session, shell, WebContentsView } from 'electron'
+import { app, BrowserWindow, dialog, type IpcMainEvent, type IpcMainInvokeEvent, ipcMain, Menu, session, shell, WebContentsView } from 'electron'
 import { type ChildProcess, spawn } from 'node:child_process'
 import { accessSync, constants, createWriteStream, existsSync, mkdirSync } from 'node:fs'
 import { mkdir, rm } from 'node:fs/promises'
@@ -182,6 +182,13 @@ function installation(update: Update): { bundle: string | null; blocker: string 
   return { bundle: blocker || !update.archive ? null : bundle, blocker }
 }
 
+/** Install the update when the app can replace itself, else open its download page. */
+async function installOrOpen(update: Update) {
+  const { bundle } = installation(update)
+  if (bundle) await installUpdate(update, bundle)
+  else void shell.openExternal(update.notesUrl)
+}
+
 /** Look for a newer release. `manual` is true when the user asked, so every outcome is reported. */
 async function checkForUpdates(manual: boolean) {
   if (updating) return
@@ -296,7 +303,7 @@ function browser(): WebContentsView {
 }
 
 /** Whether a message comes from the app's own pages in the window. */
-const fromPages = (event: IpcMainEvent) => event.sender === window?.webContents && fromApp(event.senderFrame?.url, appUrl)
+const fromPages = (event: IpcMainEvent | IpcMainInvokeEvent) => event.sender === window?.webContents && fromApp(event.senderFrame?.url, appUrl)
 
 function steerBrowser() {
   ipcMain.on('browser:open', (event, url: unknown) => {
@@ -323,10 +330,18 @@ function steerBrowser() {
   })
 }
 
-/** Has the Settings of the app's pages look for updates, as the menu does. */
+/** "Check for updates" in Settings: the page says what was found in the reader's language, so
+ * nothing is asked here; it then asks to install the update (or to open its download page). */
 function hearUpdateChecks() {
-  ipcMain.on('update:check', (event) => {
-    if (fromPages(event)) void checkForUpdates(true)
+  ipcMain.handle('check-for-updates', async (event) => {
+    if (!fromPages(event)) return null
+    const update = await latestUpdate()
+    return update && { version: update.version, installable: installation(update).bundle !== null }
+  })
+  ipcMain.handle('install-update', async (event) => {
+    if (!fromPages(event) || updating) return
+    const update = await latestUpdate()
+    if (update) await installOrOpen(update)
   })
 }
 

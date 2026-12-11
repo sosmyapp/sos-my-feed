@@ -249,10 +249,16 @@ const ru: Record<MessageKey, string> = {
   'update.downloading': "Загрузка…",
   'update.installing': "Подтвердите установку на экране Android. Если появится запрос, разрешите SOS My Feed устанавливать приложения.",
   'update.failed': "Не удалось обновить. Проверьте подключение и попробуйте снова.",
-  'update.current': "Версия {version}",
-  'update.check': "Проверить обновления",
-  'update.latest': "Это последняя версия.",
-  'update.uncheckable': "Не удалось проверить обновления.",
+  'settings.version': 'Версия',
+  'settings.currentVersion': 'У вас версия {version}.',
+  'settings.checkUpdates': 'Проверить обновления',
+  'settings.checking': 'Проверка…',
+  'settings.upToDate': 'У вас последняя версия.',
+  'settings.newVersion': 'Доступна версия {version}.',
+  'settings.download': 'Скачать',
+  'settings.updateAndRestart': 'Обновить и перезапустить',
+  'settings.installing': 'Загрузка обновления…',
+  'settings.checkFailed': 'Не удалось проверить обновления: {error}',
 }
 
 export default ru

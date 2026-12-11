@@ -40,7 +40,7 @@ describe('an update', () => {
     androidApp({ check: { status: 200, body: OFFER } })
     const store = useUpdateStore()
     await store.check()
-    expect(store.offer).toEqual(OFFER)
+    expect(store.offer).toEqual({ ...OFFER, installable: true })
     expect(store.shown).toBe(true)
   })
 
@@ -105,17 +105,62 @@ describe('an update', () => {
   })
 })
 
+describe('asked for in Settings, an update', () => {
+  it('is offered there rather than in a dialog', async () => {
+    androidApp({ check: { status: 200, body: OFFER } })
+    const store = useUpdateStore()
+    await store.check({ asked: true })
+    expect(store.status).toBe('offered')
+    expect(store.offer?.installable).toBe(true)
+    expect(store.shown).toBe(false)
+  })
+})
+
 describe('in the desktop app, an update', () => {
-  it('is looked for by the app when the reader asks', async () => {
-    const check = vi.fn()
-    vi.stubGlobal('window', { sosUpdates: { check } })
-    await useUpdateStore().check({ asked: true })
-    expect(check).toHaveBeenCalledOnce()
+  const desktopApp = (updates: object) => vi.stubGlobal('window', { sosUpdates: updates })
+
+  it('found by the app when the reader asks is offered in the pages', async () => {
+    desktopApp({ check: async () => ({ version: '99.0.0', installable: true }) })
+    const store = useUpdateStore()
+    await store.check({ asked: true })
+    expect(store.status).toBe('offered')
+    expect(store.offer).toMatchObject({ version: '99.0.0', installable: true })
+    expect(store.shown).toBe(false)
+  })
+
+  it('is none when the app finds none', async () => {
+    desktopApp({ check: async () => null })
+    const store = useUpdateStore()
+    await store.check({ asked: true })
+    expect(store.status).toBe('latest')
+    expect(store.offer).toBeNull()
+  })
+
+  it('that the app cannot look for is said so, with why', async () => {
+    desktopApp({ check: async () => Promise.reject(new Error('GitHub answered HTTP 403')) })
+    const store = useUpdateStore()
+    await store.check({ asked: true })
+    expect(store.status).toBe('uncheckable')
+    expect(store.error).toBe('GitHub answered HTTP 403')
+  })
+
+  it('is installed by the app, which restarts or opens its download page', async () => {
+    let done = () => {}
+    const install = vi.fn(() => new Promise<void>((resolve) => (done = resolve)))
+    desktopApp({ check: async () => ({ version: '99.0.0', installable: true }), install })
+    const store = useUpdateStore()
+    await store.check({ asked: true })
+    const installing = store.install()
+    expect(store.status).toBe('downloading')
+    done()
+    await installing
+    expect(install).toHaveBeenCalledOnce()
+    expect(store.status).toBe('offered')
   })
 
   it('is not looked for by the pages when they open, as the app looks for one itself', async () => {
     const check = vi.fn()
-    vi.stubGlobal('window', { sosUpdates: { check } })
+    desktopApp({ check })
     await useUpdateStore().check()
     expect(check).not.toHaveBeenCalled()
   })
@@ -141,7 +186,7 @@ describe('in a browser, an update', () => {
     const store = useUpdateStore()
     await store.check({ asked: true })
     expect(fetch).toHaveBeenCalledWith('https://api.github.com/repos/sosmyapp/sos-my-feed/releases/latest', expect.anything())
-    expect(store.offer).toEqual({ current: version, version: '99.0.0', notes: 'https://github.com/sosmyapp/sos-my-feed/releases/tag/v99.0.0' })
+    expect(store.offer).toEqual({ current: version, version: '99.0.0', notes: 'https://github.com/sosmyapp/sos-my-feed/releases/tag/v99.0.0', installable: false })
     expect(store.status).toBe('offered')
     expect(store.shown).toBe(false)
   })
@@ -173,6 +218,7 @@ describe('in a browser, an update', () => {
     const store = useUpdateStore()
     await store.check({ asked: true })
     expect(store.status).toBe('uncheckable')
+    expect(store.error).toBe('HTTP 403')
   })
 
   it('is not looked for when the pages open', async () => {

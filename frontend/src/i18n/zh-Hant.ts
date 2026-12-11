@@ -249,10 +249,16 @@ const zhHant: Record<MessageKey, string> = {
   'update.downloading': "正在下載…",
   'update.installing': "請在 Android 顯示的畫面上確認安裝。如有詢問，請允許 SOS My Feed 安裝應用程式。",
   'update.failed': "更新失敗。請檢查網路連線後再試一次。",
-  'update.current': "版本 {version}",
-  'update.check': "檢查更新",
-  'update.latest': "已是最新版本。",
-  'update.uncheckable': "無法檢查更新。",
+  'settings.version': '版本',
+  'settings.currentVersion': '目前版本為 {version}。',
+  'settings.checkUpdates': '檢查更新',
+  'settings.checking': '正在檢查…',
+  'settings.upToDate': '已是最新版本。',
+  'settings.newVersion': '版本 {version} 已推出。',
+  'settings.download': '下載',
+  'settings.updateAndRestart': '更新並重新啟動',
+  'settings.installing': '正在下載更新…',
+  'settings.checkFailed': '無法檢查更新：{error}',
 }
 
 export default zhHant

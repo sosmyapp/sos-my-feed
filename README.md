@@ -81,7 +81,10 @@ place, so to uninstall completely, move the app to the Trash and then delete tha
 The installed app asks GitHub for the latest release when it starts. When there is a newer one,
 it offers to update: one click downloads it, replaces the app, and opens it again, with your
 subscriptions and settings kept. You can also choose **SOS My Feed → Check for Updates…**, or
-**Check for updates** in Settings, which also shows the version you have.
+**Check for updates** in Settings, which also shows the version you have. Settings says what it
+finds on the page, in your language, rather than in a dialog: that you have the latest version,
+or which version is out, with **Update and restart** (or **Download** where the app cannot
+replace itself).
 
 - The download is checked against the SHA-256 that GitHub reports for the release file, and only
   files from this repository's releases are accepted. The app is not signed by Apple, so that
