@@ -4,7 +4,7 @@
   "description": "A reader for RSS and Atom news and blog feeds, running on your own machine.",
   "private": true,
   "license": "MIT",
-  "version": "0.12.3",
+  "version": "0.13.0",
   "main": "dist/main.js",
   "scripts": {
     "frontend": "npm --prefix ../frontend install && npm --prefix ../frontend run build",
