@@ -1,6 +1,6 @@
 // Desktop shell: starts the FastAPI backend, which also serves the built frontend, and shows
 // it in a window. The backend is stopped when the app quits.
-import { app, BrowserWindow, dialog, type IpcMainEvent, ipcMain, Menu, session, shell, WebContentsView } from 'electron'
+import { app, BrowserWindow, dialog, type IpcMainEvent, type IpcMainInvokeEvent, ipcMain, Menu, session, shell, WebContentsView } from 'electron'
 import { type ChildProcess, spawn } from 'node:child_process'
 import { accessSync, constants, createWriteStream, existsSync, mkdirSync } from 'node:fs'
 import { mkdir, rm } from 'node:fs/promises'
@@ -165,13 +165,36 @@ async function ask(message: string, detail: string, buttons: string[]): Promise<
   return response
 }
 
+/** The newest release when it is newer than this app; throws when GitHub cannot be asked. */
+async function latestUpdate(): Promise<Update | null> {
+  const release = await fetchLatestRelease(fetch, `SOS-My-Feed/${app.getVersion()}`)
+  return findUpdate(release, app.getVersion(), process.arch)
+}
+
+/** Where the app is, when it can replace itself with the update, and why not when it cannot. */
+function installation(update: Update): { bundle: string | null; blocker: string | null } {
+  const bundle = bundlePath(app.getPath('exe'))
+  // Only the macOS app replaces itself, so elsewhere the reason is given whatever the release holds.
+  const blocker =
+    update.archive || process.platform !== 'darwin'
+      ? replaceBlocker({ packaged: app.isPackaged, platform: process.platform, bundle, writable })
+      : 'This release cannot be installed from inside the app.'
+  return { bundle: blocker || !update.archive ? null : bundle, blocker }
+}
+
+/** Install the update when the app can replace itself, else open its download page. */
+async function installOrOpen(update: Update) {
+  const { bundle } = installation(update)
+  if (bundle) await installUpdate(update, bundle)
+  else void shell.openExternal(update.notesUrl)
+}
+
 /** Look for a newer release. `manual` is true when the user asked, so every outcome is reported. */
 async function checkForUpdates(manual: boolean) {
   if (updating) return
   let update: Update | null
   try {
-    const release = await fetchLatestRelease(fetch, `SOS-My-Feed/${app.getVersion()}`)
-    update = findUpdate(release, app.getVersion(), process.arch)
+    update = await latestUpdate()
   } catch (e) {
     // Offline or rate-limited: say so only when the user asked.
     if (manual) await ask('Could not check for updates', (e as Error).message, ['OK'])
@@ -182,15 +205,10 @@ async function checkForUpdates(manual: boolean) {
     return
   }
 
-  const bundle = bundlePath(app.getPath('exe'))
-  // Only the macOS app replaces itself, so elsewhere the reason is given whatever the release holds.
-  const blocker =
-    update.archive || process.platform !== 'darwin'
-      ? replaceBlocker({ packaged: app.isPackaged, platform: process.platform, bundle, writable })
-      : 'This release cannot be installed from inside the app.'
+  const { bundle, blocker } = installation(update)
   const title = `SOS My Feed ${update.version} is available`
   const have = `You have ${app.getVersion()}.`
-  if (blocker || !update.archive || !bundle) {
+  if (!bundle) {
     const choice = await ask(title, `${have} ${blocker}`, ['Open the Download Page', 'Later'])
     if (choice === 0) void shell.openExternal(update.notesUrl)
     return
@@ -285,7 +303,7 @@ function browser(): WebContentsView {
 }
 
 /** Whether a message comes from the app's own pages in the window. */
-const fromPages = (event: IpcMainEvent) => event.sender === window?.webContents && fromApp(event.senderFrame?.url, appUrl)
+const fromPages = (event: IpcMainEvent | IpcMainInvokeEvent) => event.sender === window?.webContents && fromApp(event.senderFrame?.url, appUrl)
 
 function steerBrowser() {
   ipcMain.on('browser:open', (event, url: unknown) => {
@@ -312,10 +330,18 @@ function steerBrowser() {
   })
 }
 
-/** Has the Settings of the app's pages look for updates, as the menu does. */
+/** "Check for updates" in Settings: the page says what was found in the reader's language, so
+ * nothing is asked here; it then asks to install the update (or to open its download page). */
 function hearUpdateChecks() {
-  ipcMain.on('update:check', (event) => {
-    if (fromPages(event)) void checkForUpdates(true)
+  ipcMain.handle('check-for-updates', async (event) => {
+    if (!fromPages(event)) return null
+    const update = await latestUpdate()
+    return update && { version: update.version, installable: installation(update).bundle !== null }
+  })
+  ipcMain.handle('install-update', async (event) => {
+    if (!fromPages(event) || updating) return
+    const update = await latestUpdate()
+    if (update) await installOrOpen(update)
   })
 }
 

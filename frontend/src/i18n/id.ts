@@ -249,10 +249,16 @@ const id: Record<MessageKey, string> = {
   'update.downloading': "Mengunduh…",
   'update.installing': "Konfirmasi pemasangan di layar yang ditampilkan Android. Jika diminta, izinkan SOS My Feed memasang aplikasi.",
   'update.failed': "Gagal memperbarui. Periksa koneksi Anda lalu coba lagi.",
-  'update.current': "Versi {version}",
-  'update.check': "Periksa pembaruan",
-  'update.latest': "Ini versi terbaru.",
-  'update.uncheckable': "Gagal memeriksa pembaruan.",
+  'settings.version': 'Versi',
+  'settings.currentVersion': 'Kamu memakai versi {version}.',
+  'settings.checkUpdates': 'Periksa pembaruan',
+  'settings.checking': 'Memeriksa…',
+  'settings.upToDate': 'Kamu memakai versi terbaru.',
+  'settings.newVersion': 'Versi {version} sudah tersedia.',
+  'settings.download': 'Unduh',
+  'settings.updateAndRestart': 'Perbarui dan mulai ulang',
+  'settings.installing': 'Mengunduh pembaruan…',
+  'settings.checkFailed': 'Tidak dapat memeriksa pembaruan: {error}',
 }
 
 export default id

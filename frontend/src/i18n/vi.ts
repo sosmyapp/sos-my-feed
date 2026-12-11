@@ -249,10 +249,16 @@ const vi: Record<MessageKey, string> = {
   'update.downloading': "Đang tải về…",
   'update.installing': "Hãy xác nhận cài đặt trên màn hình của Android. Nếu được hỏi, hãy cho phép SOS My Feed cài đặt ứng dụng.",
   'update.failed': "Không thể cập nhật. Hãy kiểm tra kết nối rồi thử lại.",
-  'update.current': "Phiên bản {version}",
-  'update.check': "Kiểm tra bản cập nhật",
-  'update.latest': "Đây là phiên bản mới nhất.",
-  'update.uncheckable': "Không thể kiểm tra bản cập nhật.",
+  'settings.version': 'Phiên bản',
+  'settings.currentVersion': 'Bạn đang dùng phiên bản {version}.',
+  'settings.checkUpdates': 'Kiểm tra cập nhật',
+  'settings.checking': 'Đang kiểm tra…',
+  'settings.upToDate': 'Bạn đang dùng phiên bản mới nhất.',
+  'settings.newVersion': 'Đã có phiên bản {version}.',
+  'settings.download': 'Tải xuống',
+  'settings.updateAndRestart': 'Cập nhật và khởi động lại',
+  'settings.installing': 'Đang tải bản cập nhật…',
+  'settings.checkFailed': 'Không kiểm tra được cập nhật: {error}',
 }
 
 export default vi

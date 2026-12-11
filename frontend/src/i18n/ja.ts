@@ -249,10 +249,16 @@ const ja: Record<MessageKey, string> = {
   'update.downloading': "ダウンロード中…",
   'update.installing': "Android の画面でインストールを確認してください。求められたら、SOS My Feed によるアプリのインストールを許可してください。",
   'update.failed': "更新できませんでした。接続を確認して、もう一度お試しください。",
-  'update.current': "バージョン {version}",
-  'update.check': "更新を確認",
-  'update.latest': "最新のバージョンです。",
-  'update.uncheckable': "更新を確認できませんでした。",
+  'settings.version': 'バージョン',
+  'settings.currentVersion': '現在のバージョンは {version} です。',
+  'settings.checkUpdates': 'アップデートを確認',
+  'settings.checking': '確認中…',
+  'settings.upToDate': '最新のバージョンです。',
+  'settings.newVersion': 'バージョン {version} が利用できます。',
+  'settings.download': 'ダウンロード',
+  'settings.updateAndRestart': 'アップデートして再起動',
+  'settings.installing': 'アップデートをダウンロード中…',
+  'settings.checkFailed': 'アップデートを確認できませんでした: {error}',
 }
 
 export default ja

@@ -249,10 +249,16 @@ const it: Record<MessageKey, string> = {
   'update.downloading': "Download in corso…",
   'update.installing': "Conferma l’installazione nella schermata mostrata da Android. Se richiesto, consenti a SOS My Feed di installare app.",
   'update.failed': "Aggiornamento non riuscito. Controlla la connessione e riprova.",
-  'update.current': "Versione {version}",
-  'update.check': "Cerca aggiornamenti",
-  'update.latest': "È la versione più recente.",
-  'update.uncheckable': "Impossibile cercare aggiornamenti.",
+  'settings.version': 'Versione',
+  'settings.currentVersion': 'Hai la versione {version}.',
+  'settings.checkUpdates': 'Cerca aggiornamenti',
+  'settings.checking': 'Controllo in corso…',
+  'settings.upToDate': 'Hai la versione più recente.',
+  'settings.newVersion': 'È disponibile la versione {version}.',
+  'settings.download': 'Scarica',
+  'settings.updateAndRestart': 'Aggiorna e riavvia',
+  'settings.installing': 'Download dell’aggiornamento…',
+  'settings.checkFailed': 'Impossibile cercare aggiornamenti: {error}',
 }
 
 export default it

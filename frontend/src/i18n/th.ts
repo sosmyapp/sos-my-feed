@@ -249,10 +249,16 @@ const th: Record<MessageKey, string> = {
   'update.downloading': "กำลังดาวน์โหลด…",
   'update.installing': "ยืนยันการติดตั้งบนหน้าจอที่ Android แสดง หากมีการถาม ให้อนุญาตให้ SOS My Feed ติดตั้งแอป",
   'update.failed': "อัปเดตไม่สำเร็จ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
-  'update.current': "เวอร์ชัน {version}",
-  'update.check': "ตรวจหาการอัปเดต",
-  'update.latest': "นี่คือเวอร์ชันล่าสุด",
-  'update.uncheckable': "ตรวจหาการอัปเดตไม่ได้",
+  'settings.version': 'เวอร์ชัน',
+  'settings.currentVersion': 'เวอร์ชันปัจจุบันคือ {version}',
+  'settings.checkUpdates': 'ตรวจหาอัปเดต',
+  'settings.checking': 'กำลังตรวจสอบ…',
+  'settings.upToDate': 'คุณใช้เวอร์ชันล่าสุดแล้ว',
+  'settings.newVersion': 'มีเวอร์ชัน {version} แล้ว',
+  'settings.download': 'ดาวน์โหลด',
+  'settings.updateAndRestart': 'อัปเดตและเริ่มใหม่',
+  'settings.installing': 'กำลังดาวน์โหลดอัปเดต…',
+  'settings.checkFailed': 'ตรวจหาอัปเดตไม่ได้: {error}',
 }
 
 export default th

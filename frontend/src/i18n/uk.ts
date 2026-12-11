@@ -249,10 +249,16 @@ const uk: Record<MessageKey, string> = {
   'update.downloading': "Завантаження…",
   'update.installing': "Підтвердьте встановлення на екрані Android. Якщо з’явиться запит, дозвольте SOS My Feed установлювати програми.",
   'update.failed': "Не вдалося оновити. Перевірте з’єднання та спробуйте ще раз.",
-  'update.current': "Версія {version}",
-  'update.check': "Перевірити оновлення",
-  'update.latest': "Це остання версія.",
-  'update.uncheckable': "Не вдалося перевірити оновлення.",
+  'settings.version': 'Версія',
+  'settings.currentVersion': 'У вас версія {version}.',
+  'settings.checkUpdates': 'Перевірити оновлення',
+  'settings.checking': 'Перевірка…',
+  'settings.upToDate': 'У вас найновіша версія.',
+  'settings.newVersion': 'Доступна версія {version}.',
+  'settings.download': 'Завантажити',
+  'settings.updateAndRestart': 'Оновити й перезапустити',
+  'settings.installing': 'Завантаження оновлення…',
+  'settings.checkFailed': 'Не вдалося перевірити оновлення: {error}',
 }
 
 export default uk
