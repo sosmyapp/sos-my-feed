@@ -3,7 +3,7 @@
 // there is read in the reader with a tap. The app draws the pages over the stage below the bar;
 // in a browser, which has no such pages, an address opens in a new tab instead.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import ArticleReader from '../components/ArticleReader.vue'
 import ReaderIcon from '../components/ReaderIcon.vue'
 import { type Browsed, browsable, inAppBrowser } from '../browser'
@@ -14,6 +14,7 @@ import { usePagesStore } from '../stores/pages'
 const browser = inAppBrowser()
 const pages = usePagesStore()
 const route = useRoute()
+const router = useRouter()
 const stage = ref<HTMLElement>()
 const typed = ref('')
 const invalid = ref(false)
@@ -36,6 +37,13 @@ function open(address: string) {
 function read() {
   // Under the title the article gives itself, rather than the one in the browser's tab.
   if (state.value.url) reading.value = { title: '', url: state.value.url, summary: '' }
+}
+
+/** Closes the reader. Opened from a link to an article, the browser was only a step on the way:
+ * closing the reader goes back to where the link was, unless it closed to show the page here. */
+function closed(toPage: boolean) {
+  reading.value = undefined
+  if (!toPage && route.query.back && window.history.state?.back) router.back()
 }
 
 async function keep() {
@@ -182,6 +190,6 @@ watch(
         <span v-else class="loading loading-dots loading-md" aria-hidden="true"></span>
       </div>
     </div>
-    <ArticleReader v-if="reading" :key="reading.url" :article="reading" :source="siteName(reading.url)" @close="reading = undefined" />
+    <ArticleReader v-if="reading" :key="reading.url" :article="reading" :source="siteName(reading.url)" @close="closed" />
   </main>
 </template>
