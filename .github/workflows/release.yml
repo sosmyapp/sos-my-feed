@@ -1,4 +1,4 @@
-# Builds the macOS and Windows installers and the Android app, and publishes a GitHub Release when a version tag is pushed.
+# Builds the macOS and Windows installers, the Linux packages, and the Android app, and publishes a GitHub Release when a version tag is pushed.
 # See docs/git-workflow/versioning.md for when and how to tag.
 name: Release
 
@@ -100,6 +100,40 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$TAG" desktop/release/*.exe --clobber
+
+  linux:
+    name: Build and add the Linux packages
+    # After the release exists: the packages are added to it.
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            desktop/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci --prefix frontend
+          npm ci --prefix desktop
+
+      - name: Build the packages
+        working-directory: desktop
+        run: npm run dist -- --publish never
+
+      - name: Add the packages to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$TAG" desktop/release/*.AppImage desktop/release/*.deb --clobber
 
   android:
     name: Build and add the Android app

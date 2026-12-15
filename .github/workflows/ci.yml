@@ -187,3 +187,45 @@ jobs:
           path: desktop/release/*.exe
           retention-days: 7
           compression-level: 0
+
+  # Like the Windows job: the server started the way the installed app starts it, on the uv the
+  # packages ship, then the AppImage and the Debian package built.
+  linux:
+    name: Linux (server start, AppImage and deb)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            desktop/package-lock.json
+      - name: Fetch the uv that the packages ship
+        run: npm run uv --prefix desktop
+      - name: Start the server as the installed app does, on the shipped uv
+        run: |
+          export PATH="$PWD/desktop/vendor/uv:$PATH"
+          uv --version
+          .github/scripts/start-server-check.sh
+      - name: Build the packages
+        run: |
+          npm ci --prefix frontend
+          npm ci --prefix desktop
+          npm run dist --prefix desktop -- --publish never
+          ls -l desktop/release/*.AppImage desktop/release/*.deb
+          # What the packages hold: the backend and uv.
+          ls desktop/release/linux-unpacked/resources/backend/pyproject.toml
+          ls desktop/release/linux-unpacked/resources/uv/uv
+          dpkg-deb -f desktop/release/*.deb Package Version Depends
+
+      # Kept for a few days so the packages can be tried on a real machine before a release.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-packages
+          path: |
+            desktop/release/*.AppImage
+            desktop/release/*.deb
+          retention-days: 7
+          compression-level: 0
