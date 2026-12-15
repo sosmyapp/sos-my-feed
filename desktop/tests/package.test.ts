@@ -30,3 +30,37 @@ describe('the Windows installer', () => {
     expect(config.build.nsis.perMachine).toBe(false)
   })
 })
+
+describe('the Linux packages', () => {
+  it('are an AppImage and a Debian package for 64-bit PCs', () => {
+    expect(config.build.linux.target).toEqual([
+      { target: 'AppImage', arch: ['x64'] },
+      { target: 'deb', arch: ['x64'] },
+    ])
+  })
+
+  it('are named like the other downloads, without spaces', () => {
+    expect(config.build.appImage.artifactName).toBe('SOS-My-Feed-${version}-${arch}.${ext}')
+    expect(config.build.deb.artifactName).toBe('SOS-My-Feed-${version}-${arch}.${ext}')
+  })
+
+  it('name a maintainer, which a Debian package must have', () => {
+    expect(config.build.linux.maintainer).toBeTruthy()
+  })
+
+  it('install the sound and graphics libraries that Electron cannot start without', () => {
+    // electron-builder's own list leaves them out; a desktop without them stops at launch.
+    expect(config.build.deb.depends).toEqual(
+      expect.arrayContaining(['libgtk-3-0', 'libnss3', 'libasound2 | libasound2t64', 'libgbm1']),
+    )
+  })
+
+  it('tie the window to the menu entry, so the desktop shows the app icon for it', () => {
+    expect(config.desktopName).toBe('sos-my-feed.desktop')
+    expect(config.build.linux.syncDesktopName).toBe(true)
+  })
+
+  it('show the product name in the applications menu, though their files are named sos-my-feed', () => {
+    expect(config.build.linux.desktop.entry.Name).toBe('SOS My Feed')
+  })
+})
