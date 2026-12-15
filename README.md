@@ -25,7 +25,7 @@ Part of the SOS series, next to [SOS My Language](https://github.com/sosmyapp/so
 - **Pages in 19 languages**: English, Korean, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, Italian, Portuguese, Polish, Russian, Ukrainian, Turkish, Vietnamese, Thai, Indonesian, Hindi, and Bengali, with a light and a dark theme.
 
 ## Install
-Installers for **Apple Silicon Macs**, **64-bit Windows**, and **Android** are attached to each
+Installers for **Apple Silicon Macs**, **64-bit Windows**, **64-bit Linux**, and **Android** are attached to each
 [release](https://github.com/sosmyapp/sos-my-feed/releases/latest).
 
 ### macOS
@@ -52,6 +52,20 @@ The Windows app has not been tried by hand, only by the automated checks (the ba
 the server started on the shipped Python, and the installer built). Please open an issue if
 something does not work.
 
+### Linux
+For 64-bit PCs (x86-64), from the first release that lists a `.deb` or `.AppImage` file.
+
+- **Debian, Ubuntu, and their relatives**: download `SOS-My-Feed-<version>-amd64.deb` and
+  install it with `sudo apt install ./SOS-My-Feed-<version>-amd64.deb`, which also installs the
+  libraries it needs. Open **SOS My Feed** from the applications menu.
+- **Other distributions**: download `SOS-My-Feed-<version>-x86_64.AppImage`, make it executable
+  (`chmod +x SOS-My-Feed-<version>-x86_64.AppImage`), and run it. On Ubuntu 24.04 or later use
+  the `.deb` instead: Ubuntu may stop the AppImage at launch with a sandbox error.
+
+The first launch downloads Python and the Python packages, as on macOS. Like the Windows app,
+the Linux app has been tried only by automated checks and in a container, not on a desktop by
+hand. Please open an issue if something does not work.
+
 ### Android
 For Android 8.0 or later on a 64-bit ARM phone, from the first release that lists an `.apk` file.
 
@@ -64,11 +78,12 @@ does not run on Android. It offers new versions itself (see [Updates](#updates))
 (export your subscriptions as OPML first) and is not part of Android's backups.
 
 ### Other systems
-On Intel Macs and Linux there is no installer yet; [run it from source](#run-from-source).
+On Intel Macs there is no installer yet; [run it from source](#run-from-source).
 
 ### Where files are kept, and uninstalling
 Everything the installed app puts on disk is in one folder,
-`~/Library/Application Support/SOS My Feed/` (on Windows, `%APPDATA%\SOS My Feed\`):
+`~/Library/Application Support/SOS My Feed/` (on Windows, `%APPDATA%\SOS My Feed\`; on Linux,
+`~/.config/SOS My Feed/`):
 
 - `data/` — your subscriptions, their articles, and your settings (`app.db`)
 - `venv/`, `uv-cache/`, `python/` — the Python packages and Python itself, set up on the first launch
@@ -93,6 +108,8 @@ replace itself).
   download page instead.
 - On Windows the app tells you about a new version and opens the download page; run the new
   installer over the old version. Your data is kept.
+- On Linux it does the same: install the new `.deb` over the old one, or replace the AppImage
+  file with the new one. Your data is kept.
 - On Android, **Download and install** downloads the new version, checks it in the same way, and
   opens Android's own screen to install it, which also refuses a file signed with another key. The
   first time, Android asks you to allow SOS My Feed to install apps. **Check for updates** is under
@@ -254,13 +271,16 @@ The desktop app is an Electron window that starts and stops the backend for you.
 cd desktop
 npm install
 npm run dev    # run from this checkout, using backend/data
-npm run dist   # build desktop/release/SOS My Feed-<version>-arm64.dmg
+npm run dist   # build the installer for this system in desktop/release/ (the .dmg on a Mac)
 ```
 
 `npm run dist` first downloads the uv release pinned in `desktop/scripts/fetch-uv.mjs` (checked
 against its SHA-256) into `desktop/vendor/`, to bundle it into the app, so the built app needs
 nothing else installed. Releases are built and published by GitHub Actions when a version tag is
 pushed; see [docs/git-workflow/versioning.md](docs/git-workflow/versioning.md).
+
+On Linux it builds an AppImage and a Debian package; their files are named `sos-my-feed`, since
+Chromium's sandbox cannot start the app from a folder with spaces in its name (`/opt/SOS My Feed`).
 
 The packaged app keeps its files in `~/Library/Application Support/SOS My Feed/`; see
 [Where files are kept, and uninstalling](#where-files-are-kept-and-uninstalling).
@@ -304,7 +324,8 @@ uv run --project backend --with playwright==1.58.0 python frontend/tests/article
 ```
 
 Opening a pull request into `main`, and every later push to it, runs all of these, the frontend
-build, the desktop type check, and a build of the Windows installer (`.github/workflows/ci.yml`).
+build, the desktop type check, and builds of the Windows installer and the Linux packages
+(`.github/workflows/ci.yml`).
 
 ## Adding a language for the pages
 The texts of the pages are in `frontend/src/i18n/`: `en.ts` has every text by a key, and a file
