@@ -6,7 +6,7 @@
   "desktopName": "sos-my-feed.desktop",
   "private": true,
   "license": "MIT",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "main": "dist/main.js",
   "scripts": {
     "frontend": "npm --prefix ../frontend install && npm --prefix ../frontend run build",
