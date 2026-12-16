@@ -25,7 +25,7 @@ Part of the SOS series, next to [SOS My Language](https://github.com/sosmyapp/so
 - **Pages in 19 languages**: English, Korean, Japanese, Chinese (Simplified and Traditional), Spanish, French, German, Italian, Portuguese, Polish, Russian, Ukrainian, Turkish, Vietnamese, Thai, Indonesian, Hindi, and Bengali, with a light and a dark theme.
 
 ## Install
-Installers for **Apple Silicon Macs**, **64-bit Windows**, **64-bit Linux**, and **Android** are attached to each
+Installers for **Apple Silicon Macs**, **64-bit Windows**, **64-bit Linux** (PC and ARM), and **Android** are attached to each
 [release](https://github.com/sosmyapp/sos-my-feed/releases/latest).
 
 ### macOS
@@ -53,14 +53,22 @@ the server started on the shipped Python, and the installer built). Please open 
 something does not work.
 
 ### Linux
-For 64-bit PCs (x86-64), from the first release that lists a `.deb` or `.AppImage` file.
+For 64-bit PCs (x86-64), from the first release that lists a `.deb` or `.AppImage` file, and
+for 64-bit ARM (arm64, for example Linux in a virtual machine on an Apple Silicon Mac), from the
+first release that lists an `-arm64` file. Take the files for your processor:
+`dpkg --print-architecture` (or `uname -m`) prints `amd64` (`x86_64`) for a PC and `arm64`
+(`aarch64`) for ARM. A package for the other processor does not install: apt then says that
+every library it needs "is not installable".
 
-- **Debian, Ubuntu, and their relatives**: download `SOS-My-Feed-<version>-amd64.deb` and
-  install it with `sudo apt install ./SOS-My-Feed-<version>-amd64.deb`, which also installs the
-  libraries it needs. Open **SOS My Feed** from the applications menu.
-- **Other distributions**: download `SOS-My-Feed-<version>-x86_64.AppImage`, make it executable
-  (`chmod +x SOS-My-Feed-<version>-x86_64.AppImage`), and run it. On Ubuntu 24.04 or later use
-  the `.deb` instead: Ubuntu may stop the AppImage at launch with a sandbox error.
+- **Debian, Ubuntu, and their relatives**: download `SOS-My-Feed-<version>-amd64.deb` (or
+  `-arm64.deb`) and install it in a terminal with
+  `sudo apt install ./SOS-My-Feed-<version>-amd64.deb` (or the `-arm64.deb`), which also installs
+  the libraries it needs. Opening the file in Ubuntu's App Center may fail with only "Something
+  went wrong". Open **SOS My Feed** from the applications menu.
+- **Other distributions**: download `SOS-My-Feed-<version>-x86_64.AppImage` (or
+  `-arm64.AppImage`), make it executable (`chmod +x SOS-My-Feed-<version>-x86_64.AppImage`), and
+  run it. On Ubuntu 24.04 or later use the `.deb` instead: Ubuntu may stop the AppImage at launch
+  with a sandbox error.
 
 The first launch downloads Python and the Python packages, as on macOS. Like the Windows app,
 the Linux app has been tried only by automated checks and in a container, not on a desktop by
@@ -279,7 +287,8 @@ against its SHA-256) into `desktop/vendor/`, to bundle it into the app, so the b
 nothing else installed. Releases are built and published by GitHub Actions when a version tag is
 pushed; see [docs/git-workflow/versioning.md](docs/git-workflow/versioning.md).
 
-On Linux it builds an AppImage and a Debian package; their files are named `sos-my-feed`, since
+On Linux it builds an AppImage and a Debian package for the processor of the machine it runs on
+(x64 or arm64, next to the uv fetched for it); their files are named `sos-my-feed`, since
 Chromium's sandbox cannot start the app from a folder with spaces in its name (`/opt/SOS My Feed`).
 
 The packaged app keeps its files in `~/Library/Application Support/SOS My Feed/`; see
