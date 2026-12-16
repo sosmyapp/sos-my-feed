@@ -32,11 +32,9 @@ describe('the Windows installer', () => {
 })
 
 describe('the Linux packages', () => {
-  it('are an AppImage and a Debian package for 64-bit PCs', () => {
-    expect(config.build.linux.target).toEqual([
-      { target: 'AppImage', arch: ['x64'] },
-      { target: 'deb', arch: ['x64'] },
-    ])
+  it('are an AppImage and a Debian package, built for the processor of the machine that builds them', () => {
+    // No fixed arch: each is built on a machine of its own processor, next to the uv for it.
+    expect(config.build.linux.target).toEqual(['AppImage', 'deb'])
   })
 
   it('are named like the other downloads, without spaces', () => {

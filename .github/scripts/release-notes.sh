@@ -25,11 +25,11 @@ Already have version 0.8.1 or later? It offers new versions by itself at startup
 2. The installer is not signed, so Windows shows "Windows protected your PC": choose **More info**, then **Run anyway**.
 3. The first launch downloads Python and the Python packages, as on macOS. A newer version is installed by running its installer; your data is kept.
 
-## Install (Linux, 64-bit PC)
-They are added to this page a few minutes after the macOS files.
+## Install (Linux, 64-bit PC or 64-bit ARM)
+They are added to this page a few minutes after the macOS files. Take the files for your processor: \`amd64\` / \`x86_64\` for a PC with an Intel or AMD processor, \`arm64\` for 64-bit ARM (for example Linux in a virtual machine on an Apple Silicon Mac). \`dpkg --print-architecture\` or \`uname -m\` tells which one you have.
 
-- Debian, Ubuntu, and their relatives: download \`SOS-My-Feed-${tag#v}-amd64.deb\` below and install it with \`sudo apt install ./SOS-My-Feed-${tag#v}-amd64.deb\`. Open **SOS My Feed** from the applications menu.
-- Other distributions: download \`SOS-My-Feed-${tag#v}-x86_64.AppImage\` below, make it executable (\`chmod +x\`), and run it. On Ubuntu 24.04 or later, use the \`.deb\` instead: Ubuntu may stop the AppImage at launch with a sandbox error.
+- Debian, Ubuntu, and their relatives: download \`SOS-My-Feed-${tag#v}-amd64.deb\` (or \`-arm64.deb\`) below and install it with \`sudo apt install ./SOS-My-Feed-${tag#v}-amd64.deb\` (or the \`-arm64.deb\`). Open **SOS My Feed** from the applications menu.
+- Other distributions: download \`SOS-My-Feed-${tag#v}-x86_64.AppImage\` (or \`-arm64.AppImage\`) below, make it executable (\`chmod +x\`), and run it. On Ubuntu 24.04 or later, use the \`.deb\` instead: Ubuntu may stop the AppImage at launch with a sandbox error.
 
 The first launch downloads Python and the Python packages, as on macOS. A newer version is installed by installing its package; your data is kept.
 
