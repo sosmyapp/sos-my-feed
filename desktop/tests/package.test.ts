@@ -49,8 +49,14 @@ describe('the Linux packages', () => {
   it('install the sound and graphics libraries that Electron cannot start without', () => {
     // electron-builder's own list leaves them out; a desktop without them stops at launch.
     expect(config.build.deb.depends).toEqual(
-      expect.arrayContaining(['libgtk-3-0', 'libnss3', 'libasound2 | libasound2t64', 'libgbm1']),
+      expect.arrayContaining(['libgtk-3-0', 'libnss3', 'libgbm1']),
     )
+  })
+
+  it('ask for the real sound library first, which on Ubuntu 24.04 is libasound2t64', () => {
+    // There "libasound2" is also provided by an OSS emulation (liboss4-salsa-asound2) that
+    // Electron cannot start with; apt picks it when libasound2 is named first and is not installed.
+    expect(config.build.deb.depends).toContain('libasound2t64 | libasound2')
   })
 
   it('tie the window to the menu entry, so the desktop shows the app icon for it', () => {
