@@ -17,6 +17,10 @@ const BUILDS = {
     archive: 'uv-aarch64-apple-darwin.tar.gz',
     sha256: '5aeca67f2283f75235de40d0bd9c0a5bbc5fce23b6d48b3bf9fa1b2db08382ca',
   },
+  'linux-arm64': {
+    archive: 'uv-aarch64-unknown-linux-gnu.tar.gz',
+    sha256: '0797542018e541a9288855df555c8077eed06f7a47d206362030480e8ecc9f3d',
+  },
   'linux-x64': {
     archive: 'uv-x86_64-unknown-linux-gnu.tar.gz',
     sha256: 'a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5',

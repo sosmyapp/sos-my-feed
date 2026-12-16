@@ -102,10 +102,18 @@ jobs:
         run: gh release upload "$TAG" desktop/release/*.exe --clobber
 
   linux:
-    name: Build and add the Linux packages
-    # After the release exists: the packages are added to it.
+    name: Build and add the Linux packages (${{ matrix.arch }})
+    # After the release exists: the packages are added to it. Each processor is built on a runner
+    # of its own, since the packages ship the uv of the machine that builds them.
     needs: release
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
     permissions:
       contents: write
     env:

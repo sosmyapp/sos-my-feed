@@ -73,7 +73,7 @@ Versions are raised at release time, not in every PR.
    once the release is marked as the latest. If the
    check or a test fails, nothing is published; fix it on `main` and release a new version.
 
-5. The Windows installer, the Linux packages (`.AppImage` and `.deb`), and the Android app (`.apk`)
+5. The Windows installer, the Linux packages (`.AppImage` and `.deb`, for x64 and arm64), and the Android app (`.apk`)
    are added to the release afterwards. The
    app is signed with the key in the repository's secrets `ANDROID_KEYSTORE_BASE64`,
    `ANDROID_KEYSTORE_PASSWORD` (of the keystore and the key alike), and `ANDROID_KEY_ALIAS`;
