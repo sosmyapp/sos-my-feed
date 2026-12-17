@@ -31,6 +31,71 @@ def test_related_links_and_media_controls_are_excluded_from_news_text():
     assert parser.blocks() == [{"kind": "paragraph", "text": "News."}]
 
 
+def test_wikipedia_edit_links_beside_headings_are_left_out():
+    parser = ArticleParser()
+    parser.feed(
+        '<main><div class="mw-heading mw-heading2"><h2 id="History">History</h2>'
+        '<span class="mw-editsection"><span class="mw-editsection-bracket">[</span>'
+        '<a href="/w/index.php?title=Codex&amp;action=edit&amp;section=2">edit</a>'
+        '<span class="mw-editsection-bracket">]</span></span></div><p>Body.</p></main>'
+    )
+    assert parser.blocks() == [
+        {"kind": "heading", "text": "History"},
+        {"kind": "paragraph", "text": "Body."},
+    ]
+
+
+def test_wikipedia_footnote_marks_and_maintenance_notes_are_left_out():
+    parser = ArticleParser()
+    parser.feed(
+        '<main><p>The codex<sup class="mw-ref reference" id="cite_ref-1"><a href="#cite_note-1">'
+        '<span class="mw-reflink-text"><span class="cite-bracket">[</span>1<span class="cite-bracket">]</span>'
+        '</span></a></sup> is a book.<sup class="reference nowrap"><a href="#cite_note-2">[2]</a></sup>'
+        ' Its pages<sup class="noprint Inline-Template"><i>[<a href="/wiki/Wikipedia:Citation_needed">'
+        'citation needed</a>]</i></sup> turn.</p></main>'
+    )
+    assert parser.blocks() == [{"kind": "paragraph", "text": "The codex is a book. Its pages turn."}]
+
+
+def test_wikipedia_lines_above_an_article_are_left_out():
+    parser = ArticleParser()
+    parser.feed(
+        '<main><div id="siteSub" class="noprint">From Wikipedia, the free encyclopedia</div>'
+        '<div class="shortdescription nomobile noexcerpt noprint searchaux" style="display:none">'
+        'Historical ancestor of the modern book</div>'
+        '<div role="note" class="hatnote navigation-not-searchable">Not to be confused with Codec.</div>'
+        '<p>The codex is a book.</p></main>'
+    )
+    assert parser.blocks() == [{"kind": "paragraph", "text": "The codex is a book."}]
+
+
+def test_wikipedia_lists_below_an_article_are_left_out():
+    parser = ArticleParser()
+    parser.feed(
+        '<main><p>The codex is a book.</p>'
+        '<div role="navigation" class="navbox"><table><tr><th>Books</th><td>Folio</td><td>Ebooks</td></tr></table></div>'
+        '<div role="navigation" class="navbox authority-control"><div>Authority control databases</div></div>'
+        '<div class="printfooter">Retrieved from "https://en.wikipedia.org/w/index.php?title=Codex"</div>'
+        '<div id="catlinks" class="catlinks"><div>Categories: <ul><li>Codicology</li></ul></div></div></main>'
+    )
+    assert parser.blocks() == [{"kind": "paragraph", "text": "The codex is a book."}]
+
+
+def test_a_wikipedia_infobox_keeps_its_picture_but_not_its_rows():
+    parser = ArticleParser("https://en.wikipedia.org/wiki/Ship")
+    parser.feed(
+        '<main><table class="infobox ib-ship"><tbody><tr><td><span typeof="mw:File">'
+        '<img src="//upload.wikimedia.org/ship.jpg" alt="The ship"></span>'
+        '<div class="infobox-caption">The ship in the 1930s</div></td></tr>'
+        '<tr><th>Armor</th><td>Belt: 240 mm (9.4 in)</td></tr></tbody></table>'
+        '<p>The ship was built in Kiel.</p></main>'
+    )
+    assert parser.blocks() == [
+        {"kind": "image", "src": "https://upload.wikimedia.org/ship.jpg", "alt": "The ship", "text": ""},
+        {"kind": "paragraph", "text": "The ship was built in Kiel."},
+    ]
+
+
 def test_headings_and_quotations_keep_their_kind():
     parser = ArticleParser()
     parser.feed(

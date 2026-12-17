@@ -177,6 +177,14 @@ class ArticleParser(HTMLParser):
     news_media = {'media', 'image'}
     # Text only screen readers are given, such as BBC's "Image caption, ".
     unseen = {'visually-hidden', 'sr-only', 'screen-reader-text'}
+    # What a MediaWiki site such as Wikipedia puts in an article but is not its text, by tag and
+    # class: the "[edit]" link beside each heading, footnote marks ("[1]"), maintenance notes
+    # ("[citation needed]"), the lines above the article ("From Wikipedia, the free encyclopedia",
+    # "Not to be confused with …"), and the lists below it (boxes of links to related articles,
+    # "Retrieved from …", and the categories). Its `noprint` marks what a printed page leaves out.
+    wiki_extras = {('span', 'mw-editsection'), ('sup', 'reference'), ('sup', 'noprint'),
+                   ('div', 'noprint'), ('div', 'hatnote'),
+                   ('div', 'navbox'), ('div', 'printfooter'), ('div', 'catlinks')}
     headings = set('h2 h3 h4 h5 h6'.split())
     # Elements set inside a word as readily as around one; any other element in a caption, such as
     # the credit of the picture, is set apart from the text next to it.
@@ -299,6 +307,7 @@ class ArticleParser(HTMLParser):
         hidden = (self.hidden or tag in self.ignored or 'hidden' in attrs
                   or attrs.get('aria-hidden') == 'true' or attrs.get('data-block') in self.news_extras
                   or not self.unseen.isdisjoint(attrs.get('class', '').split())
+                  or any((tag, name) in self.wiki_extras for name in attrs.get('class', '').split())
                   or (tag == 'a' and SHARING.search(attrs.get('href', ''))))
         self.state = self.state._replace(hidden=hidden)
         if self.hidden:
@@ -317,7 +326,9 @@ class ArticleParser(HTMLParser):
             self.flush()
             self.figures.append({'media': None, 'caption': [], 'around': self.state.around})
             self.state = self.state._replace(figures=self.state.figures + 1, media=True)
-        elif attrs.get('data-block') in self.news_media:
+        elif (attrs.get('data-block') in self.news_media
+              # Wikipedia's infobox, a table of facts, is read for its pictures alone.
+              or (tag == 'table' and 'infobox' in attrs.get('class', '').split())):
             self.state = self.state._replace(media=True)
         elif tag == 'blockquote':
             # A quotation set in a figure is still read.
