@@ -178,8 +178,9 @@ class ArticleParser(HTMLParser):
     # Text only screen readers are given, such as BBC's "Image caption, ".
     unseen = {'visually-hidden', 'sr-only', 'screen-reader-text'}
     # What a MediaWiki site such as Wikipedia puts in an article but is not its text, by tag and
-    # class: the "[edit]" link beside each heading.
-    wiki_extras = {('span', 'mw-editsection')}
+    # class: the "[edit]" link beside each heading, footnote marks ("[1]"), and maintenance notes
+    # ("[citation needed]").
+    wiki_extras = {('span', 'mw-editsection'), ('sup', 'reference'), ('sup', 'noprint')}
     headings = set('h2 h3 h4 h5 h6'.split())
     # Elements set inside a word as readily as around one; any other element in a caption, such as
     # the credit of the picture, is set apart from the text next to it.

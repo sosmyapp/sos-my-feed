@@ -45,6 +45,18 @@ def test_wikipedia_edit_links_beside_headings_are_left_out():
     ]
 
 
+def test_wikipedia_footnote_marks_and_maintenance_notes_are_left_out():
+    parser = ArticleParser()
+    parser.feed(
+        '<main><p>The codex<sup class="mw-ref reference" id="cite_ref-1"><a href="#cite_note-1">'
+        '<span class="mw-reflink-text"><span class="cite-bracket">[</span>1<span class="cite-bracket">]</span>'
+        '</span></a></sup> is a book.<sup class="reference nowrap"><a href="#cite_note-2">[2]</a></sup>'
+        ' Its pages<sup class="noprint Inline-Template"><i>[<a href="/wiki/Wikipedia:Citation_needed">'
+        'citation needed</a>]</i></sup> turn.</p></main>'
+    )
+    assert parser.blocks() == [{"kind": "paragraph", "text": "The codex is a book. Its pages turn."}]
+
+
 def test_headings_and_quotations_keep_their_kind():
     parser = ArticleParser()
     parser.feed(
