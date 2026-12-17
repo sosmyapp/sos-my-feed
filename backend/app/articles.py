@@ -322,7 +322,9 @@ class ArticleParser(HTMLParser):
             self.flush()
             self.figures.append({'media': None, 'caption': [], 'around': self.state.around})
             self.state = self.state._replace(figures=self.state.figures + 1, media=True)
-        elif attrs.get('data-block') in self.news_media:
+        elif (attrs.get('data-block') in self.news_media
+              # Wikipedia's infobox, a table of facts, is read for its pictures alone.
+              or (tag == 'table' and 'infobox' in attrs.get('class', '').split())):
             self.state = self.state._replace(media=True)
         elif tag == 'blockquote':
             # A quotation set in a figure is still read.

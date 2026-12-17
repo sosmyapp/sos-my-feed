@@ -57,6 +57,21 @@ def test_wikipedia_footnote_marks_and_maintenance_notes_are_left_out():
     assert parser.blocks() == [{"kind": "paragraph", "text": "The codex is a book. Its pages turn."}]
 
 
+def test_a_wikipedia_infobox_keeps_its_picture_but_not_its_rows():
+    parser = ArticleParser("https://en.wikipedia.org/wiki/Ship")
+    parser.feed(
+        '<main><table class="infobox ib-ship"><tbody><tr><td><span typeof="mw:File">'
+        '<img src="//upload.wikimedia.org/ship.jpg" alt="The ship"></span>'
+        '<div class="infobox-caption">The ship in the 1930s</div></td></tr>'
+        '<tr><th>Armor</th><td>Belt: 240 mm (9.4 in)</td></tr></tbody></table>'
+        '<p>The ship was built in Kiel.</p></main>'
+    )
+    assert parser.blocks() == [
+        {"kind": "image", "src": "https://upload.wikimedia.org/ship.jpg", "alt": "The ship", "text": ""},
+        {"kind": "paragraph", "text": "The ship was built in Kiel."},
+    ]
+
+
 def test_headings_and_quotations_keep_their_kind():
     parser = ArticleParser()
     parser.feed(
