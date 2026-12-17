@@ -177,6 +177,8 @@ class ArticleParser(HTMLParser):
     news_media = {'media', 'image'}
     # Text only screen readers are given, such as BBC's "Image caption, ".
     unseen = {'visually-hidden', 'sr-only', 'screen-reader-text'}
+    # Links that edit the page rather than read it, such as Wikipedia's "[edit]" beside each heading.
+    editing = {'mw-editsection'}
     headings = set('h2 h3 h4 h5 h6'.split())
     # Elements set inside a word as readily as around one; any other element in a caption, such as
     # the credit of the picture, is set apart from the text next to it.
@@ -298,7 +300,7 @@ class ArticleParser(HTMLParser):
         self.stack.append((tag, self.state))
         hidden = (self.hidden or tag in self.ignored or 'hidden' in attrs
                   or attrs.get('aria-hidden') == 'true' or attrs.get('data-block') in self.news_extras
-                  or not self.unseen.isdisjoint(attrs.get('class', '').split())
+                  or not (self.unseen | self.editing).isdisjoint(attrs.get('class', '').split())
                   or (tag == 'a' and SHARING.search(attrs.get('href', ''))))
         self.state = self.state._replace(hidden=hidden)
         if self.hidden:

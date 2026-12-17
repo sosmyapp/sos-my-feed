@@ -31,6 +31,20 @@ def test_related_links_and_media_controls_are_excluded_from_news_text():
     assert parser.blocks() == [{"kind": "paragraph", "text": "News."}]
 
 
+def test_wikipedia_edit_links_beside_headings_are_left_out():
+    parser = ArticleParser()
+    parser.feed(
+        '<main><div class="mw-heading mw-heading2"><h2 id="History">History</h2>'
+        '<span class="mw-editsection"><span class="mw-editsection-bracket">[</span>'
+        '<a href="/w/index.php?title=Codex&amp;action=edit&amp;section=2">edit</a>'
+        '<span class="mw-editsection-bracket">]</span></span></div><p>Body.</p></main>'
+    )
+    assert parser.blocks() == [
+        {"kind": "heading", "text": "History"},
+        {"kind": "paragraph", "text": "Body."},
+    ]
+
+
 def test_headings_and_quotations_keep_their_kind():
     parser = ArticleParser()
     parser.feed(
