@@ -57,6 +57,30 @@ def test_wikipedia_footnote_marks_and_maintenance_notes_are_left_out():
     assert parser.blocks() == [{"kind": "paragraph", "text": "The codex is a book. Its pages turn."}]
 
 
+def test_wikipedia_lines_above_an_article_are_left_out():
+    parser = ArticleParser()
+    parser.feed(
+        '<main><div id="siteSub" class="noprint">From Wikipedia, the free encyclopedia</div>'
+        '<div class="shortdescription nomobile noexcerpt noprint searchaux" style="display:none">'
+        'Historical ancestor of the modern book</div>'
+        '<div role="note" class="hatnote navigation-not-searchable">Not to be confused with Codec.</div>'
+        '<p>The codex is a book.</p></main>'
+    )
+    assert parser.blocks() == [{"kind": "paragraph", "text": "The codex is a book."}]
+
+
+def test_wikipedia_lists_below_an_article_are_left_out():
+    parser = ArticleParser()
+    parser.feed(
+        '<main><p>The codex is a book.</p>'
+        '<div role="navigation" class="navbox"><table><tr><th>Books</th><td>Folio</td><td>Ebooks</td></tr></table></div>'
+        '<div role="navigation" class="navbox authority-control"><div>Authority control databases</div></div>'
+        '<div class="printfooter">Retrieved from "https://en.wikipedia.org/w/index.php?title=Codex"</div>'
+        '<div id="catlinks" class="catlinks"><div>Categories: <ul><li>Codicology</li></ul></div></div></main>'
+    )
+    assert parser.blocks() == [{"kind": "paragraph", "text": "The codex is a book."}]
+
+
 def test_a_wikipedia_infobox_keeps_its_picture_but_not_its_rows():
     parser = ArticleParser("https://en.wikipedia.org/wiki/Ship")
     parser.feed(
