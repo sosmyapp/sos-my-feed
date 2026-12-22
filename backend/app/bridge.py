@@ -117,41 +117,8 @@ def _other_apps(body, query):
     return 200, other_apps.other_apps(locale)
 
 
-# The values a setting can be given, as the model in `routes/settings.py` gives them.
-CHOICES = {
-    "language": {None, *settings.LANGUAGE_NAMES},
-    "theme": {"", "sos", "sos-night"},
-    "reader_theme": {"light", "sepia", "mint", "forest", "gray", "dark"},
-    "refresh_minutes": set(settings.REFRESH_MINUTES),
-    "reader_tutorial_seen": {True, False},
-    "reader_volume_keys": {True, False},
-    "links_inside": {True, False},
-}
-RANGES = {
-    "reader_size": (14, 32),
-    "reader_line_height": (1.2, 2.4),
-    "reader_margin_v": (40, 120),
-    "reader_margin_h": (20, 80),
-    "reader_pages": (1, 2),
-}
-
-
-def _setting(key: str, value):
-    default = settings.DEFAULTS[key]
-    if key == "reader_line_height" and type(value) is int:
-        value = float(value)
-    # By the exact type: to Python, True is the number 1.
-    if type(value) is not (str if default is None else type(default)) and not (default is None and value is None):
-        _refuse()
-    if key in CHOICES:
-        return value if value in CHOICES[key] else _refuse()
-    lowest, highest = RANGES[key]
-    return value if lowest <= value <= highest else _refuse()
-
-
 def _save_settings(body, query):
-    chosen = {**settings.DEFAULTS, **_object(body)}
-    return 200, settings.save_settings({key: _setting(key, chosen[key]) for key in settings.DEFAULTS})
+    return 200, settings.save_settings(settings.checked({**settings.DEFAULTS, **_object(body)}))
 
 
 def _save_llm(body, query):
