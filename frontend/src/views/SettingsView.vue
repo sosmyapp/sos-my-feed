@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import AiSettings from '../components/AiSettings.vue'
+import BackupSettings from '../components/BackupSettings.vue'
 import { inAppBrowser } from '../browser'
 import { CREDITS } from '../credits'
 import { t } from '../i18n'
@@ -160,6 +161,8 @@ watch(
     </section>
 
     <AiSettings />
+
+    <BackupSettings />
 
     <section class="card card-border mb-4 bg-base-100" aria-labelledby="share">
       <div class="card-body gap-4">
