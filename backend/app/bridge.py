@@ -102,6 +102,13 @@ def _export_backup(body, query):
     )
 
 
+def _restore_backup(body, query):
+    with_settings = query.get("settings", "false")
+    if with_settings not in ("true", "false"):
+        _refuse()
+    return 200, backup.restore(_object(body), with_settings == "true")
+
+
 def _directory(body, query):
     language = query.get("language")
     featured = query.get("featured", "false")
@@ -184,6 +191,7 @@ ROUTES = [
         ("GET", r"/api/opml", _export),
         ("POST", r"/api/opml", lambda body, query: (200, opml.read(body.encode()))),
         ("GET", r"/api/backup", _export_backup),
+        ("POST", r"/api/backup", _restore_backup),
         ("GET", r"/api/directory", _directory),
         ("POST", r"/api/directory/recommend", _recommend),
         ("GET", r"/api/other-apps", _other_apps),
