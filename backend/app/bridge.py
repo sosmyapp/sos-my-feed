@@ -12,7 +12,7 @@ import re
 from typing import NamedTuple
 from urllib.parse import parse_qs, urlsplit
 
-from . import articles, directory, explanations, llm, llm_settings, opml, other_apps, pages, providers, recommendations, settings, subscriptions, words
+from . import articles, backup, directory, explanations, llm, llm_settings, opml, other_apps, pages, providers, recommendations, settings, subscriptions, words
 from .problem import Problem
 
 JSON = {"Content-Type": "application/json"}
@@ -91,6 +91,14 @@ def _export(body, query):
         200,
         opml.export(),
         {"Content-Type": "text/x-opml", "Content-Disposition": 'attachment; filename="sos-my-feed.opml"'},
+    )
+
+
+def _export_backup(body, query):
+    return Answer(
+        200,
+        backup.export(),
+        {**JSON, "Content-Disposition": 'attachment; filename="sos-my-feed-backup.json"'},
     )
 
 
@@ -175,6 +183,7 @@ ROUTES = [
         ("DELETE", r"/api/pages/([0-9]{1,18})", lambda page, body, query: (204, pages.remove_page(page))),
         ("GET", r"/api/opml", _export),
         ("POST", r"/api/opml", lambda body, query: (200, opml.read(body.encode()))),
+        ("GET", r"/api/backup", _export_backup),
         ("GET", r"/api/directory", _directory),
         ("POST", r"/api/directory/recommend", _recommend),
         ("GET", r"/api/other-apps", _other_apps),
