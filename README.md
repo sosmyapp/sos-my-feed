@@ -83,7 +83,7 @@ For Android 8.0 or later on a 64-bit ARM phone, from the first release that list
 The Android app runs on the phone alone, without a computer. Its AI model is one
 of Google Gemini, Anthropic Claude, OpenAI, or OpenRouter: LiteLLM, and with it any other provider,
 does not run on Android. It offers new versions itself (see [Updates](#updates)). Its data is removed with the app
-(export your subscriptions as OPML first) and is not part of Android's backups.
+(choose **Export backup** under Settings first) and is not part of Android's backups.
 
 ### Other systems
 On Intel Macs there is no installer yet; [run it from source](#run-from-source).
@@ -96,9 +96,22 @@ Everything the installed app puts on disk is in one folder,
 - `data/` — your subscriptions, their articles, and your settings (`app.db`)
 - `venv/`, `uv-cache/`, `python/` — the Python packages and Python itself, set up on the first launch
 
-To back up or move your subscriptions, copy `data/` (or, for the subscriptions alone, use
-**Export OPML** under Settings). Deleting the app leaves this folder in
+To back up what you keep or move it to another device, use **Export backup** under Settings (see
+[Moving to another device](#moving-to-another-device)). Deleting the app leaves this folder in
 place, so to uninstall completely, move the app to the Trash and then delete that folder.
+
+### Moving to another device
+Under Settings → **Backup**, choose **Export backup**, copy the file to the other device, and
+choose **Import backup** there. It works between the desktop and Android apps, either way.
+
+- The file (`sos-my-feed-backup.json`) holds your subscriptions, which articles you have read,
+  your words with their explanations, the library with its text, and your settings. It is not
+  encrypted. The API key of the AI model is left out: enter it again on the other device.
+- Importing adds to what is there and removes nothing, so the same file can be imported twice. A
+  page in both libraries keeps the place where it was read further. What you removed on one
+  device comes back when you import a file that still holds it.
+- The articles are read from the feeds again after importing, so that needs a connection.
+- The settings are replaced only if you check **Also replace the settings of this device**.
 
 ### Updates
 The installed app asks GitHub for the latest release when it starts. When there is a newer one,
@@ -145,7 +158,7 @@ that link's address.
 Coming from another feed reader? Export your subscriptions there as an OPML file, then choose
 **Import OPML** under Settings → Subscriptions: every feed in it is subscribed to, folders and
 all, except those you follow already, and the ones that cannot be read are named. **Export OPML**
-saves yours the same way, for another reader or as a backup.
+saves yours the same way, for another reader.
 
 The pages start in your system's language where they are written in it, and in English
 otherwise. Your language (that of the pages, and of words explained by an AI model) and the

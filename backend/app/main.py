@@ -11,6 +11,7 @@ from .db import init_db
 from .paths import FRONTEND_DIST
 from .problem import Problem
 from .routes.articles import router as articles_router
+from .routes.backup import router as backup_router
 from .routes.llm_settings import router as llm_settings_router
 from .routes.opml import router as opml_router
 from .routes.directory import router as directory_router
@@ -33,6 +34,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="sos-my-feed", lifespan=lifespan)
 app.include_router(articles_router)
+app.include_router(backup_router)
 app.include_router(directory_router)
 app.include_router(llm_settings_router)
 app.include_router(opml_router)
